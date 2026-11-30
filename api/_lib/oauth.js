@@ -47,10 +47,12 @@ function popupPage(status, payload) {
 <script>
 (function () {
   if (!window.opener) return;
-  window.addEventListener("message", function (e) {
+  // Keep listening until the CMS on this site answers; messages from other origins are ignored.
+  window.addEventListener("message", function onMessage(e) {
     if (e.origin !== window.location.origin) return;
+    window.removeEventListener("message", onMessage);
     window.opener.postMessage(${message}, e.origin);
-  }, { once: true });
+  });
   window.opener.postMessage("authorizing:github", window.location.origin);
 })();
 </script></body></html>`;
@@ -73,7 +75,8 @@ export async function handleCallback(request, env) {
   const state = params.get("state");
   const expected = readCookie(request, STATE_COOKIE);
   if (!code || !state || !expected || state !== expected) {
-    return popupPage("error", { message: params.get("error_description") || "Invalid login state." });
+    // Fixed text only: nothing from the query string ends up in the page.
+    return popupPage("error", { message: params.get("error") ? "GitHub login was cancelled or denied." : "Invalid login state." });
   }
   try {
     const res = await fetch("https://github.com/login/oauth/access_token", {

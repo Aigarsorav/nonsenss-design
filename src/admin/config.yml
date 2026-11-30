@@ -1,11 +1,13 @@
 # Decap CMS configuration — editor lives at /admin
 # Login uses the site's own GitHub OAuth handler (api/auth.js + api/callback.js on Vercel).
-# base_url is set to the current domain in admin/index.njk, so it works on any domain.
+# base_url is set to the current domain in admin/index.njk, but login only works on the domain
+# whose /api/callback is registered as the GitHub OAuth app's callback URL (see MIGRATION.md).
 backend:
   name: github
   repo: aigarsorav/nonsenss-design
   branch: main
   auth_endpoint: api/auth
+  auth_scope: public_repo # the repo is public, so no access to private repos is needed
   commit_messages:
     create: "content: add {{slug}}"
     update: "content: update {{slug}}"

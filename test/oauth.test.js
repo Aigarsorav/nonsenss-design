@@ -54,7 +54,43 @@ test("/api/callback reports GitHub errors and escapes them", async () => {
   const req = new Request("https://site.test/api/callback?code=x&state=s1", { headers: { cookie: "decap_oauth_state=s1" } });
   const html = await (await handleCallback(req, ENV)).text();
   assert.ok(html.includes("authorization:github:error:"));
-  const req2 = new Request("https://site.test/api/callback?error_description=%3C/script%3E", {});
-  const html2 = await (await handleCallback(req2, ENV)).text();
-  assert.ok(!html2.includes("</script></script>") && html2.includes("\\u003c/script>"));
+});
+
+test("/api/callback shows fixed text instead of GitHub's error_description", async () => {
+  const req = new Request("https://site.test/api/callback?error=access_denied&error_description=%3C/script%3EEvil%20text", {});
+  const html = await (await handleCallback(req, ENV)).text();
+  assert.ok(!html.includes("Evil text"));
+  assert.ok(!html.includes("</script></script>"));
+  assert.ok(html.includes("GitHub login was cancelled or denied."));
+});
+
+test("/api/auth accepts the public_repo scope Decap asks for", () => {
+  const res = handleAuth(new Request("https://site.test/api/auth?provider=github&scope=public_repo"), ENV);
+  assert.equal(new URL(res.headers.get("location")).searchParams.get("scope"), "public_repo,user");
+});
+
+test("popup keeps listening past messages from other origins", async () => {
+  globalThis.fetch = async () => Response.json({ access_token: "gho_abc" });
+  const req = new Request("https://site.test/api/callback?code=x&state=s1", { headers: { cookie: "decap_oauth_state=s1" } });
+  const html = await (await handleCallback(req, ENV)).text();
+  const script = html.match(/<script>([\s\S]*)<\/script>/)[1];
+  // Run the popup script against a fake window/opener.
+  const listeners = [];
+  const posted = [];
+  const window = {
+    location: { origin: "https://site.test" },
+    opener: { postMessage: (msg, origin) => posted.push({ msg, origin }) },
+    addEventListener: (type, fn, opts) => { assert.equal(opts, undefined, "must not use { once: true }"); listeners.push(fn); },
+    removeEventListener: (type, fn) => listeners.splice(listeners.indexOf(fn), 1),
+  };
+  new Function("window", script)(window);
+  assert.deepEqual(posted, [{ msg: "authorizing:github", origin: "https://site.test" }]);
+  listeners[0]({ origin: "https://evil.test", data: "authorizing:github" });
+  assert.equal(posted.length, 1, "nothing sent to another origin");
+  assert.equal(listeners.length, 1, "still listening");
+  listeners[0]({ origin: "https://site.test", data: "authorizing:github" });
+  assert.equal(posted.length, 2);
+  assert.ok(posted[1].msg.startsWith("authorization:github:success:"));
+  assert.equal(posted[1].origin, "https://site.test");
+  assert.equal(listeners.length, 0);
 });

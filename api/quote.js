@@ -6,6 +6,8 @@ export const MAX_FILES = 5;
 // Vercel rejects request bodies over 4.5 MB, so the whole upload must stay below that.
 export const MAX_TOTAL_BYTES = 4 * 1024 * 1024;
 export const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/heic", "image/heif"];
+const HEIF_BRANDS = new Set(["heic", "heix", "mif1", "msf1"]);
+const EXTENSIONS = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif", "image/heic": "heic", "image/heif": "heif" };
 const LANGS = new Set(["en", "et", "ru"]);
 const EMAIL_RE = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 const LIMITS = { name: 200, email: 200, phone: 60, vehicle: 200, race_date: 20, finish: 200, brief: 5000 };
@@ -20,7 +22,8 @@ function looksLikeImage(bytes, type) {
     case "image/gif": return ascii(0, 4) === "GIF8";
     case "image/webp": return ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP";
     case "image/heic":
-    case "image/heif": return ascii(4, 8) === "ftyp";
+    // HEIF is an ISO-BMFF container like MP4/MOV, so the brand after "ftyp" must be an image one.
+    case "image/heif": return ascii(4, 8) === "ftyp" && HEIF_BRANDS.has(ascii(8, 12));
     default: return false;
   }
 }
@@ -28,9 +31,10 @@ function looksLikeImage(bytes, type) {
 const escapeHtml = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-const safeFilename = (name, i) => {
-  const clean = String(name || "").replace(/[^\w.\- ]+/g, "_").slice(-100);
-  return clean || `photo-${i + 1}`;
+// The extension always comes from the verified type, never from the sender's filename.
+const safeFilename = (name, i, type) => {
+  const base = String(name || "").replace(/\.[^.]*$/, "").replace(/[^\w\- ]+/g, "_").slice(0, 100).trim();
+  return `${base || `photo-${i + 1}`}.${EXTENSIONS[type]}`;
 };
 
 export class ValidationError extends Error {}
@@ -66,11 +70,14 @@ export async function parseSubmission(form) {
     if (!ALLOWED_TYPES.includes(type)) throw new ValidationError("Only image files can be attached.");
     const bytes = new Uint8Array(await file.arrayBuffer());
     if (!looksLikeImage(bytes, type)) throw new ValidationError("Only image files can be attached.");
-    attachments.push({ filename: safeFilename(file.name, i), content: Buffer.from(bytes).toString("base64") });
+    attachments.push({ filename: safeFilename(file.name, i, type), content: Buffer.from(bytes).toString("base64") });
   }
 
   return { ...fields, language, need, attachments };
 }
+
+// Line breaks in a subject could break the email header.
+const oneLine = (v) => String(v).replace(/[\r\n\u2028\u2029]+/g, " ").trim();
 
 export function buildEmail(s) {
   const rows = [
@@ -91,7 +98,7 @@ export function buildEmail(s) {
     `</table><h3 style="font-family:sans-serif">Brief</h3>` +
     `<p style="font-family:sans-serif;font-size:14px;white-space:pre-wrap">${escapeHtml(s.brief)}</p>`;
   return {
-    subject: `Quote request: ${s.name}${s.vehicle ? ` — ${s.vehicle}` : ""} [${s.language.toUpperCase()}]`.slice(0, 200),
+    subject: `Quote request: ${oneLine(s.name)}${s.vehicle ? ` — ${oneLine(s.vehicle)}` : ""} [${s.language.toUpperCase()}]`.slice(0, 200),
     text: textBody,
     html: htmlBody,
   };

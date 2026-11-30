@@ -1,9 +1,10 @@
 import { test, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { handleQuote, MAX_TOTAL_BYTES } from "../api/quote.js";
+import { handleQuote, buildEmail, MAX_TOTAL_BYTES } from "../api/quote.js";
 
 const ENV = { RESEND_API_KEY: "re_test", QUOTE_TO_EMAIL: "owner@example.com", QUOTE_FROM_EMAIL: "Site <form@example.com>" };
 const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0x10, 0x4a, 0x46]);
+const heif = (brand) => new Uint8Array([0, 0, 0, 0x18, ...Buffer.from("ftyp" + brand), 0, 0, 0, 0]);
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
 let sent;
@@ -110,4 +111,34 @@ test("reports Resend failures and missing config", async () => {
   assert.equal((await post(validForm())).status, 502);
   const res = await handleQuote(new Request("https://site.test/api/quote", { method: "POST", body: validForm() }), {});
   assert.equal(res.status, 500);
+});
+
+test("attachment extension comes from the verified type, not the sender's filename", async () => {
+  const f = validForm();
+  f.append("photo_1", new File([JPEG], "invoice.pdf.exe", { type: "image/jpeg" }));
+  f.append("photo_2", new File([PNG], "no-extension", { type: "image/png" }));
+  f.append("photo_3", new File([heif("heic")], "../../IMG 1.HEIC", { type: "image/heic" }));
+  f.append("photo_4", new File([JPEG], ".htaccess", { type: "image/jpeg" }));
+  assert.equal((await post(f)).status, 200);
+  assert.deepEqual(sent[0].body.attachments.map((a) => a.filename), ["invoice_pdf.jpg", "no-extension.png", "_IMG 1.heic", "photo-4.jpg"]);
+});
+
+test("HEIC/HEIF accepted only with an image brand; MP4/MOV rejected", async () => {
+  for (const brand of ["heic", "heix", "mif1", "msf1"]) {
+    const f = validForm();
+    f.append("photo_1", new File([heif(brand)], "a.heic", { type: brand === "mif1" ? "image/heif" : "image/heic" }));
+    assert.equal((await post(f)).status, 200, brand);
+  }
+  for (const brand of ["isom", "mp42", "qt  "]) {
+    const f = validForm();
+    f.append("photo_1", new File([heif(brand)], "clip.heic", { type: "image/heic" }));
+    assert.equal((await post(f)).status, 400, brand);
+  }
+});
+
+test("line breaks are stripped from name and vehicle in the subject", () => {
+  const { subject } = buildEmail({ name: "Mari\r\nBcc: x@evil.test", vehicle: "R6\nX", email: "m@example.com", phone: "", race_date: "",
+    finish: "", brief: "b", need: [], language: "en", attachments: [] });
+  assert.equal(subject, "Quote request: Mari Bcc: x@evil.test — R6 X [EN]");
+  assert.ok(!/[\r\n]/.test(subject));
 });
