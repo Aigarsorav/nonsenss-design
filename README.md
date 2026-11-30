@@ -1,6 +1,6 @@
 # Nonsenss — website
 
-Single-page static site built with [Eleventy](https://www.11ty.dev/) (vanilla CSS + vanilla JS, no frameworks), hosted on Netlify, edited through [Decap CMS](https://decapcms.org/) at `/admin`.
+Single-page static site built with [Eleventy](https://www.11ty.dev/) (vanilla CSS + vanilla JS, no frameworks), hosted on Vercel, edited through [Decap CMS](https://decapcms.org/) at `/admin`.
 
 ```
 content/        ← every text and image on the site (edited by the CMS)
@@ -10,54 +10,47 @@ src/            ← templates (Nunjucks), CSS, JS, CMS config — layout is fixe
   assets/       ← css/main.css, js/main.js, favicon
   admin/        ← Decap CMS (index.html + config.yml)
 eleventy.config.js  ← build: content → HTML, image resizing/compression
-netlify.toml    ← Netlify build settings + cache/security headers
+api/           ← Vercel serverless functions: quote form email (quote.js), CMS GitHub login (auth.js, callback.js)
+vercel.json     ← Vercel build settings + cache/security headers
+test/          ← unit tests for the functions (npm test)
 _site/          ← build output (generated, not committed)
 ```
 
 ## Local development
 
-Requires Node 20+.
+Requires Node 22+.
 
 ```bash
 npm install
 npm run dev        # http://localhost:8080 with live reload
 npm run build      # writes the production site to _site/
+npm test           # tests for the api/ functions
 ```
 
 Everything a client can change lives in `content/*.json`. Templates never contain copy or image paths; if you need a new field, add it to the JSON, the template and `src/admin/config.yml`.
 
 Images referenced from `content/` are resized and compressed at build time by `@11ty/eleventy-img` (WebP + JPEG, several widths, served from `/img/`). Upload the best-quality original; the build takes care of the rest.
 
-## Deploy to Netlify
+## Deploy to Vercel
 
-1. Push this repository to GitHub (`aigarsorav/nonsenss-design`, branch `main`).
-2. In Netlify: **Add new site → Import an existing project → GitHub**, pick the repo.
-   Build command `npm run build`, publish directory `_site` are already set in `netlify.toml`.
-3. Deploy. Every push to `main` (including CMS edits) rebuilds the site.
+First-time setup (Resend, GitHub OAuth app, Vercel import, environment variables, domain) is described step by step in [MIGRATION.md](MIGRATION.md).
+After that, every push to `main` (including CMS edits) rebuilds the site.
 
-### Quote form (Netlify Forms)
+### Quote form
 
-The quote form is a native HTML form with `data-netlify="true"`, so Netlify detects it at build time — no setup needed. Submissions from all three languages land in the same **Site → Forms → quote** list. Each one includes a `language` field (`en`, `et` or `ru`), the chosen "What do you need" options (multi-select; sent both as a readable `need` summary line and as individual `need[]` values), the single "Finish" choice, and up to five attached photos.
+The form posts to `/api/quote` (`api/quote.js`), which emails each submission through [Resend](https://resend.com) to `QUOTE_TO_EMAIL`, sent from `QUOTE_FROM_EMAIL`, with Reply-To set to the customer. The email includes every field, the chosen "What do you need" options, the "Finish" choice, the page language (`en`, `et` or `ru`) and up to five photos as attachments.
 
-To get an email for each submission: **Site configuration → Notifications → Form submission → Add notification → Email**, pick the `quote` form.
-
-Spam protection is the built-in honeypot field (`bot-field`). Netlify's free tier includes 100 submissions / month and an 8 MB limit per submission; the site downsizes very large photos in the browser before sending.
+Photos are checked on the server (images only, by type and file signature; at most 5, 4 MB together, because Vercel accepts at most 4.5 MB per request). The site downsizes very large photos in the browser before sending. Spam protection is the honeypot field (`bot-field`): filled-in submissions are accepted silently and dropped. Without JavaScript the form still works and returns to the page with the success message.
 
 ## Content editing (Decap CMS)
 
 The editor lives at `https://<your-site>/admin/`. Editors log in with their GitHub account, and every save is a commit to `main`, which triggers a rebuild (live in ~1–2 minutes).
 
-### 1. Enable the GitHub OAuth provider on Netlify
+### 1. GitHub login
 
-Decap uses Netlify as the OAuth broker for GitHub (not Netlify Identity).
+Login runs through the site's own GitHub OAuth handler (`api/auth.js` and `api/callback.js`), configured with `GITHUB_OAUTH_CLIENT_ID` and `GITHUB_OAUTH_CLIENT_SECRET`. The GitHub OAuth app's callback URL is `https://<your-domain>/api/callback`; see [MIGRATION.md](MIGRATION.md).
 
-1. On GitHub: **Settings → Developer settings → OAuth Apps → New OAuth App**
-   - Application name: anything, e.g. `Nonsenss CMS`
-   - Homepage URL: your site URL
-   - Authorization callback URL: `https://api.netlify.com/auth/done`
-   - Register, then generate a **client secret**.
-2. On Netlify: **Site configuration → Access & security → OAuth → Install provider → GitHub**, paste the Client ID and Client Secret.
-3. `src/admin/config.yml` already points at `aigarsorav/nonsenss-design`, branch `main`, with `base_url: https://api.netlify.com`. If the repo or branch ever changes, update it there.
+`src/admin/config.yml` points at `aigarsorav/nonsenss-design`, branch `main`, with `auth_endpoint: api/auth`; `src/admin/index.njk` sets the OAuth base URL to the domain the editor is opened on. If the repo or branch ever changes, update `config.yml`.
 
 ### 2. Give the site owner access
 
@@ -94,15 +87,9 @@ Under the hood each `content/*.json` file is `{ "en": {…}, "et": {…}, "ru": 
 
 ## Custom domain
 
-1. Netlify: **Domain management → Add a domain**, enter e.g. `nonsenss.com`.
-2. Either move the domain's nameservers to Netlify DNS (shown in the wizard), or at your registrar add:
-   - `A` record for the apex (`@`) → `75.2.60.5`
-   - `CNAME` for `www` → `<your-site>.netlify.app`
-3. Wait for DNS to propagate; Netlify provisions a Let's Encrypt certificate automatically (**Domain management → HTTPS**).
-4. Update `siteUrl` in **Site settings (SEO)** in the CMS (or `content/settings.json`) so canonical and share links use the new domain.
-5. On GitHub, update the OAuth app's Homepage URL (the callback URL stays `https://api.netlify.com/auth/done`).
+See step 5 of [MIGRATION.md](MIGRATION.md). After changing the domain, update `siteUrl` in **Site settings (SEO)** in the CMS (or `content/settings.json`) and the GitHub OAuth app's Homepage and callback URLs.
 
 ## Checks
 
 - `npm run build` must succeed with no warnings about missing images.
-- The build output contains the `quote` form in static HTML (`grep 'name="quote"' _site/index.html`), which is what Netlify needs to register it.
+- `npm test` passes (quote form and OAuth functions).

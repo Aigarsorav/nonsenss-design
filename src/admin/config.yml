@@ -1,11 +1,11 @@
 # Decap CMS configuration — editor lives at /admin
-# Login uses Netlify's GitHub OAuth provider (Site settings → Access & security → OAuth).
+# Login uses the site's own GitHub OAuth handler (api/auth.js + api/callback.js on Vercel).
+# base_url is set to the current domain in admin/index.njk, so it works on any domain.
 backend:
   name: github
   repo: aigarsorav/nonsenss-design
   branch: main
-  base_url: https://api.netlify.com
-  auth_endpoint: auth
+  auth_endpoint: api/auth
   commit_messages:
     create: "content: add {{slug}}"
     update: "content: update {{slug}}"
@@ -326,7 +326,7 @@ collections:
             name: form
             widget: object
             i18n: true
-            hint: "Labels, placeholder texts and options of the quote form. All languages submit to the same Netlify form ('quote'); each submission says which language page it came from."
+            hint: "Labels, placeholder texts and options of the quote form. All languages send to the same inbox by email; each submission says which language page it came from."
             fields:
               - { label: "Name — label", name: nameLabel, widget: string, i18n: true }
               - { label: "Name — placeholder", name: namePlaceholder, widget: string, i18n: true }
@@ -363,7 +363,7 @@ collections:
               - { label: "Photos — button text", name: photosButton, widget: string, i18n: true }
               - { label: "Photos — one attached", name: photosAttachedOne, widget: string, i18n: true, hint: "Shown after the visitor picks a single photo." }
               - { label: "Photos — several attached", name: photosAttachedMany, widget: string, i18n: true, hint: "Use {count} where the number should go." }
-              - { label: "Photos — too large message", name: photosTooLarge, widget: string, i18n: true, hint: "Shown if the photos add up to more than 8 MB." }
+              - { label: "Photos — too large message", name: photosTooLarge, widget: string, i18n: true, hint: "Shown if the photos add up to more than 4 MB." }
               - { label: "Send button text", name: buttonText, widget: string, i18n: true }
               - { label: "Send button text while sending", name: sendingText, widget: string, i18n: true }
               - { label: "Note under the button", name: note, widget: string, i18n: true }

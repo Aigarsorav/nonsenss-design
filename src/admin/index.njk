@@ -12,6 +12,9 @@ eleventyExcludeFromCollections: true
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 </head>
 <body>
+  {# The GitHub login runs on this site (/api/auth), so the OAuth base URL is whatever domain the editor is on. #}
+  <script>window.CMS_MANUAL_INIT = true;</script>
   <script src="https://unpkg.com/decap-cms@3.4.0/dist/decap-cms.js"></script>
+  <script>CMS.init({ config: { backend: { base_url: window.location.origin } } });</script>
 </body>
 </html>

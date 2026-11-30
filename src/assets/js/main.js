@@ -222,7 +222,7 @@
   lbStage.addEventListener("touchend", endTouch);
   lbStage.addEventListener("touchcancel", endTouch);
 
-  /* ---------- Quote form (Netlify Forms) ---------- */
+  /* ---------- Quote form (emailed by /api/quote) ---------- */
   const form = $("[data-quote-form]");
   // The quote section can be switched off in the CMS.
   if (form) {
@@ -233,7 +233,7 @@
     const submit = $("[data-submit]", form);
     const submitText = $("[data-submit-text]", form);
     const MAX_FILES = 5;
-    const MAX_BYTES = 8 * 1024 * 1024; // Netlify Forms request limit
+    const MAX_BYTES = 4 * 1024 * 1024; // Vercel functions accept at most 4.5 MB per request
 
     const updateUploadText = () => {
       const n = fileInput.files.length;
@@ -297,7 +297,7 @@
           throw new Error(form.dataset.msgTooLarge);
         }
         prepared.forEach((file, i) => data.append(`photo_${i + 1}`, file, file.name));
-        const res = await fetch("/", { method: "POST", body: data });
+        const res = await fetch(form.action, { method: "POST", body: data, headers: { Accept: "application/json" } });
         if (!res.ok) throw new Error();
         const name = data.get("name");
         form.reset();
