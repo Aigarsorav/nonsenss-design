@@ -4,21 +4,52 @@
     "secondaryButton": "See the work",
     "eyebrow": "Tallinn, Estonia · Design & production studio.",
     "intro": "Design, printing and race graphics for motorsport and anything else with a motor. Designed, printed and fitted under one roof .",
-    "backgroundImage": "/images/uploads/ktm_hk1a.png",
     "headline": "Graphics built\nfor the",
     "primaryButton": "Request a quote",
-    "backgroundAlt": "Matte black rally car with custom graphics in the wrap studio",
-    "showSpecs": false
+    "showSpecs": false,
+    "images": [
+      {
+        "image": "/images/uploads/ktm_hk1a.png",
+        "alt": {
+          "en": "Matte black rally car with custom graphics in the wrap studio",
+          "et": "Mattmust ralliauto eritellimusel graafikaga kilestuudios",
+          "ru": "Матово-чёрный раллийный автомобиль с индивидуальной графикой в студии оклейки"
+        }
+      },
+      {
+        "image": "/images/uploads/hero-motocross-dust.jpg",
+        "alt": {
+          "en": "Motocross rider riding through a cloud of dust",
+          "et": "Motokrossisõitja tolmupilves",
+          "ru": "Мотокроссмен в облаке пыли"
+        }
+      },
+      {
+        "image": "/images/uploads/hero-livery-garage.jpg",
+        "alt": {
+          "en": "Black car with a yellow graphic wrap in a dark parking garage",
+          "et": "Kollase graafikaga kilestatud must auto pimedas parklas",
+          "ru": "Чёрный автомобиль с жёлтой графикой в тёмном паркинге"
+        }
+      },
+      {
+        "image": "/images/uploads/hero-print-workshop.jpg",
+        "alt": {
+          "en": "Large-format printer in the print workshop",
+          "et": "Suureformaadiline printer trükitöökojas",
+          "ru": "Широкоформатный принтер в печатном цехе"
+        }
+      }
+    ],
+    "interval": 5
   },
   "et": {
     "headlineHighlight": "stardiks",
     "secondaryButton": "Vaata töid",
     "eyebrow": "Tallinn, Eesti · Disain, tootmine & paigaldus",
     "intro": "Disain, tootmine ja võistlusgraafika mototehnikale ja kõigele muule, millel on mootor. Disainitud, trükitud ja paigaldatud kõik ühe katuse all.",
-    "backgroundImage": "/images/uploads/ktm_hk1a.png",
     "headline": "Graafika, mis on\nsündinud",
     "primaryButton": "Küsi pakkumist",
-    "backgroundAlt": "Mattmust ralliauto eritellimusel graafikaga kilestuudios",
     "showSpecs": false
   },
   "ru": {
@@ -26,10 +57,8 @@
     "secondaryButton": "Смотреть работы",
     "eyebrow": "Таллин, Эстония · студия оклейки и графики",
     "intro": "Дизайн оклейки, печать и гоночная графика для мотокросса и всего, у чего есть мотор. Рисуем, согласуем, печатаем и устанавливаем под одной крышей — так что комплект на вашем мотоцикле именно тот, который вы утвердили.",
-    "backgroundImage": "/images/uploads/ktm_hk1a.png",
     "headline": "Графика,\nсозданная",
     "primaryButton": "Запросить расчёт",
-    "backgroundAlt": "Матово-чёрный раллийный автомобиль с индивидуальной графикой в студии оклейки",
     "showSpecs": false
   }
 }

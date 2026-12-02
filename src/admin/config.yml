@@ -80,6 +80,42 @@ collections:
               - { label: "Logo only", value: logo }
               - { label: "Logo + text", value: both }
             hint: "What the top-left corner shows, on computers and phones. 'Logo only' and 'Logo + text' need a logo image above — without one the text is shown. With 'Logo + text' keep the logo compact (a symbol or badge), as the words sit right next to it. Same for every language."
+          - label: "Logo size – desktop"
+            name: logoSizeDesktop
+            widget: select
+            default: "100"
+            i18n: duplicate
+            options:
+              - { label: "50%", value: "50" }
+              - { label: "60%", value: "60" }
+              - { label: "70%", value: "70" }
+              - { label: "80%", value: "80" }
+              - { label: "90%", value: "90" }
+              - { label: "100%", value: "100" }
+              - { label: "110%", value: "110" }
+              - { label: "120%", value: "120" }
+              - { label: "130%", value: "130" }
+              - { label: "140%", value: "140" }
+              - { label: "150%", value: "150" }
+            hint: "Size of the logo image in the header on tablets and computers. 100% is the standard size. The header itself never gets taller; on narrower screens a big logo is capped so it never runs into the menu. Same for every language."
+          - label: "Logo size – phone"
+            name: logoSizePhone
+            widget: select
+            default: "100"
+            i18n: duplicate
+            options:
+              - { label: "50%", value: "50" }
+              - { label: "60%", value: "60" }
+              - { label: "70%", value: "70" }
+              - { label: "80%", value: "80" }
+              - { label: "90%", value: "90" }
+              - { label: "100%", value: "100" }
+              - { label: "110%", value: "110" }
+              - { label: "120%", value: "120" }
+              - { label: "130%", value: "130" }
+              - { label: "140%", value: "140" }
+              - { label: "150%", value: "150" }
+            hint: "Size of the logo image in the header on phones. 100% is the standard size. A big logo is capped so it never touches the menu button. Same for every language."
           - { label: "Logo description (alt text)", name: logoAlt, widget: string, required: false, i18n: true, hint: "Read aloud by screen readers and shown if the image can't load — normally just the company name, e.g. Nonsenss Design. Don't write 'logo of…'. Written per language. Leave empty to use the site/brand name." }
           - { label: "Use the logo in the footer", name: logoInFooter, widget: boolean, default: false, required: false, i18n: duplicate, hint: "Switch on to show the logo image at the bottom of the page instead of the footer brand name. The footer is dark too, so the same light logo works. Needs a logo image above." }
           - label: "Favicon (browser tab icon)"
@@ -119,8 +155,24 @@ collections:
           - { label: "Intro paragraph", name: intro, widget: text, i18n: true }
           - { label: "Yellow button text", name: primaryButton, widget: string, i18n: true, hint: "Jumps to the quote form." }
           - { label: "Outlined button text", name: secondaryButton, widget: string, i18n: true, hint: "Jumps to the work section." }
-          - { label: "Background photo", name: backgroundImage, widget: image, i18n: duplicate, hint: "Same photo for every language. Wide landscape, at least 2000 px wide; it is darkened automatically." }
-          - { label: "Background photo description", name: backgroundAlt, widget: string, i18n: true, hint: "Describe the photo in a few words for screen readers and search engines." }
+          - label: "Hero images"
+            name: images
+            widget: list
+            min: 1
+            max: 8
+            summary: "{{fields.alt.en}}"
+            hint: "1 to 8 background photos, shown one after another with a pixel-grid transition. Drag to change the order; the first one loads first, so make it your strongest. With one photo nothing rotates. Same photos for every language (edited in the English column only). Wide landscape, at least 2000 px wide; they are darkened automatically so the text stays readable."
+            fields:
+              - { label: "Photo", name: image, widget: image }
+              - label: "Photo description"
+                name: alt
+                widget: object
+                hint: "A few words describing the photo, for screen readers and search engines."
+                fields:
+                  - { label: "English", name: en, widget: string, required: false }
+                  - { label: "Estonian", name: et, widget: string, required: false }
+                  - { label: "Russian", name: ru, widget: string, required: false }
+          - { label: "Seconds per image", name: interval, widget: number, value_type: int, default: 5, min: 2, max: 30, i18n: duplicate, hint: "How long each hero photo stays before the next one appears. Same for every language." }
           - { label: "Show specs strip", name: showSpecs, widget: boolean, default: false, required: false, i18n: duplicate, hint: "Switch on to show the spec strip (Material / Laminate / Print / Cut) under the hero buttons. Edit its items in 'Spec strip (under the hero)'. Same for every language." }
 
       # ------------------------------------------------------------ Specs

@@ -222,6 +222,156 @@
   lbStage.addEventListener("touchend", endTouch);
   lbStage.addEventListener("touchcancel", endTouch);
 
+  /* ---------- Hero slideshow ---------- */
+  // The first photo is in the HTML. The others are preloaded after page load, then each new photo
+  // is painted onto a canvas tile by tile (a pixel-grid dissolve) over the current one, and swapped in.
+  const heroMedia = $("[data-hero-slides]");
+  if (heroMedia) {
+    const slides = [$(".hero__slide", heroMedia)];
+    const extra = JSON.parse(heroMedia.dataset.slides || "[]");
+    const delay = Math.max(2, Number(heroMedia.dataset.interval) || 5) * 1000;
+    const DURATION = 1000; // whole transition
+    const TILE_FADE = 260; // each tile's own fade within it
+    let current = 0;
+    let timer = 0;
+    let running = false;
+    let heroVisible = true;
+    let canvas = null;
+
+    const makeSlide = (data) => {
+      const wrap = document.createElement("div");
+      wrap.className = "hero__slide";
+      const img = new Image();
+      img.className = "hero__img";
+      img.alt = data.alt;
+      img.decoding = "async";
+      img.setAttribute("fetchpriority", "low");
+      img.sizes = "100vw";
+      img.srcset = data.srcset;
+      img.src = data.src;
+      wrap.append(img);
+      heroMedia.append(wrap);
+      // Resolves once the photo is downloaded and decoded, so the transition never waits mid-way.
+      wrap.ready = img.decode().then(() => true, () => false);
+      return wrap;
+    };
+
+    // Same crop as object-fit: cover; object-position: center.
+    const coverRect = (img, w, h) => {
+      const iw = img.naturalWidth, ih = img.naturalHeight;
+      const scale = Math.max(w / iw, h / ih);
+      const sw = w / scale, sh = h / scale;
+      return [(iw - sw) / 2, (ih - sh) / 2, sw, sh];
+    };
+
+    const dissolve = (img) => new Promise((resolve) => {
+      if (!canvas) {
+        canvas = document.createElement("canvas");
+        canvas.className = "hero__canvas";
+        canvas.setAttribute("aria-hidden", "true");
+        heroMedia.append(canvas);
+      }
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = heroMedia.clientWidth, h = heroMedia.clientHeight;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // Larger, fewer tiles on small screens; a multiple of the site's 44px grid on wide ones.
+      const size = w < 640 ? 66 : 88;
+      const cols = Math.ceil(w / size), rows = Math.ceil(h / size);
+      const [sx, sy, sw, sh] = coverRect(img, w, h);
+      const kx = sw / w, ky = sh / h;
+      const tiles = [];
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          // Random order with a slight left-to-right drift, so it reads as a sweep of pixels.
+          const start = (Math.random() * 0.75 + (c / cols) * 0.25) * (DURATION - TILE_FADE);
+          tiles.push({ x: c * size, y: r * size, start, done: false });
+        }
+      }
+      const accent = getComputedStyle(document.documentElement).getPropertyValue("--primary").trim() || "#d4ff3a";
+      let t0 = 0;
+      let left = tiles.length;
+      const frame = (now) => {
+        if (!t0) t0 = now;
+        const t = now - t0;
+        for (const tile of tiles) {
+          if (tile.done || t < tile.start) continue;
+          const a = Math.min(1, (t - tile.start) / TILE_FADE);
+          // Only the tiles that are still changing are redrawn.
+          ctx.clearRect(tile.x, tile.y, size, size);
+          ctx.globalAlpha = a;
+          ctx.drawImage(img, sx + tile.x * kx, sy + tile.y * ky, size * kx, size * ky, tile.x, tile.y, size, size);
+          if (a < 1) {
+            ctx.globalAlpha = (1 - a) * 0.55;
+            ctx.strokeStyle = accent;
+            ctx.lineWidth = 1;
+            ctx.strokeRect(tile.x + 0.5, tile.y + 0.5, size - 1, size - 1);
+          } else {
+            tile.done = true;
+            left--;
+          }
+        }
+        ctx.globalAlpha = 1;
+        if (left > 0) requestAnimationFrame(frame);
+        else resolve();
+      };
+      requestAnimationFrame(frame);
+    });
+
+    const show = async (next) => {
+      const from = slides[current], to = slides[next];
+      if (!(await to.ready)) { // broken image: drop it from the rotation
+        slides.splice(next, 1);
+        to.remove();
+        return;
+      }
+      if (reduceMotion) {
+        heroMedia.classList.add("is-fading");
+        to.classList.add("is-active");
+        from.classList.remove("is-active");
+        await new Promise((r) => setTimeout(r, 1600));
+      } else {
+        heroMedia.classList.remove("is-fading");
+        canvas && (canvas.hidden = false);
+        await dissolve($("img", to));
+        to.classList.add("is-active");
+        from.classList.remove("is-active");
+        // Clear the canvas once the new layer has painted underneath it.
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+        canvas.hidden = true;
+      }
+      current = next;
+    };
+
+    const schedule = () => {
+      clearTimeout(timer);
+      if (document.hidden || !heroVisible) return;
+      timer = setTimeout(async () => {
+        if (running || document.hidden || !heroVisible) return;
+        running = true;
+        try { if (slides.length > 1) await show((current + 1) % slides.length); } finally { running = false; }
+        schedule();
+      }, delay);
+    };
+
+    const start = () => {
+      extra.forEach((data) => slides.push(makeSlide(data)));
+      // Pause while the tab is hidden or the hero is scrolled out of view.
+      document.addEventListener("visibilitychange", schedule);
+      new IntersectionObserver(([entry]) => {
+        heroVisible = entry.isIntersecting;
+        schedule();
+      }).observe(heroMedia);
+    };
+    // Other photos load only after the page has finished, so they never compete with the first one.
+    const idle = () => (window.requestIdleCallback ? requestIdleCallback(start, { timeout: 2000 }) : setTimeout(start, 200));
+    if (document.readyState === "complete") idle();
+    else window.addEventListener("load", idle, { once: true });
+  }
+
   /* ---------- Quote form (emailed by /api/quote) ---------- */
   const form = $("[data-quote-form]");
   // The quote section can be switched off in the CMS.

@@ -134,8 +134,15 @@ ul, ol { list-style: none; }
 .logo { display: flex; align-items: center; gap: 12px; }
 .logo__words { display: flex; align-items: baseline; gap: 8px; }
 /* Uploaded logo: fixed height, natural width, capped so a very wide file can't push the menu out. */
-.logo__img { display: block; flex: none; height: 28px; width: auto; max-width: min(200px, 52vw); object-fit: contain; object-position: left center; }
-.logo--both .logo__img { max-width: min(120px, 24vw); }
+/* Logo size setting (CMS, 50–150 %): --logo-scale-m on phones, --logo-scale-d from 768px. The header
+   height never changes (bar 64px, largest logo 51px); the widths are capped so the logo can't reach
+   the menu button / navigation. Phone: 100vw − gutters (2×20) − menu button (40) − gap (16). */
+.logo { --logo-scale: var(--logo-scale-m, 1); }
+.logo__img {
+  display: block; flex: none; height: calc(28px * var(--logo-scale)); width: auto;
+  max-width: min(calc(200px * var(--logo-scale)), calc(100vw - 96px)); object-fit: contain; object-position: left center;
+}
+.logo--both .logo__img { max-width: min(calc(120px * var(--logo-scale)), calc(100vw - 230px)); }
 .logo__text { font-size: 18px; line-height: 28px; font-weight: 800; text-transform: uppercase; }
 .logo__sub { display: none; font-size: 10px; line-height: 15px; text-transform: uppercase; letter-spacing: .3em; color: var(--muted-fg); }
 .nav { display: none; align-items: center; gap: 32px; }
@@ -189,6 +196,12 @@ ul, ol { list-style: none; }
 .hero { position: relative; min-height: 92vh; overflow: hidden; background: var(--bg); }
 .hero__media, .hero__media picture, .hero__shade { position: absolute; inset: 0; }
 .hero__img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+/* Slideshow: one layer per photo; only the active one is visible. The canvas paints the next photo
+   tile by tile on top during a transition (main.js); with reduced motion the layers crossfade instead. */
+.hero__slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; }
+.hero__slide.is-active { opacity: 1; visibility: visible; }
+.hero__media.is-fading .hero__slide { transition: opacity 1.6s var(--ease), visibility 1.6s; }
+.hero__canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .hero__shade--v { background: linear-gradient(to top, var(--bg), hsl(var(--bg-a) / .7), hsl(var(--bg-a) / .4)); }
 .hero__shade--h { background: linear-gradient(to right, hsl(var(--bg-a) / .9), hsl(var(--bg-a) / .3), transparent); }
 .hero__content {
@@ -454,6 +467,7 @@ fieldset.field { border: 0; }
   .logo__sub { display: inline; }
   .h2 { font-size: 48px; line-height: 1; }
   .hero__content { padding-bottom: 64px; }
+  .logo__img { max-width: min(calc(200px * var(--logo-scale)), calc(100vw - 120px)); }
   .hero__title { font-size: 60px; line-height: 1; }
   .hero__intro { font-size: 16px; line-height: 24px; }
   .specs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -474,8 +488,11 @@ fieldset.field { border: 0; }
   .lightbox__nav--next { left: auto; right: 24px; }
 }
 @media (min-width: 768px) {
-  .logo__img { height: 34px; max-width: 260px; }
-  .logo--both .logo__img { max-width: 180px; }
+  .logo { --logo-scale: var(--logo-scale-d, 1); }
+  .logo__img { height: calc(34px * var(--logo-scale)); max-width: min(calc(260px * var(--logo-scale)), calc(100vw - 136px)); }
+  .logo--both .logo__img { max-width: min(calc(180px * var(--logo-scale)), calc(100vw - 420px)); }
+  /* Tablet and desktop: text block centred between the fixed header and the keyword strip. */
+  .hero__content { justify-content: center; padding-top: calc(var(--header-offset) + 48px); padding-bottom: 48px; }
   .work__head { flex-direction: row; align-items: flex-end; justify-content: space-between; }
   .footer__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .footer__grid--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -509,6 +526,7 @@ fieldset.field { border: 0; }
   *, *::before, *::after { transition-duration: .01ms !important; }
 }
 @media (min-width: 1280px) {
-  .logo--both .logo__img { max-width: 180px; }
+  .logo__img { max-width: min(calc(260px * var(--logo-scale)), 400px); }
+  .logo--both .logo__img { max-width: min(calc(180px * var(--logo-scale)), 240px); }
   .logo--both .logo__sub { display: inline; }
 }

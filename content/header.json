@@ -18,7 +18,9 @@
     "languageLabel": "Language",
     "closeMenuLabel": "Close menu",
     "logoAlt": "",
-    "buttonText": "Request a quote"
+    "buttonText": "Request a quote",
+    "logoSizeDesktop": "100",
+    "logoSizePhone": "100"
   },
   "et": {
     "logoSubtext": "",

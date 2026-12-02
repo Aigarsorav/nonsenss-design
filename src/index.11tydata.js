@@ -9,8 +9,8 @@ const SECTIONS = ["settings", "header", "hero", "specs", "marquee", "work", "ser
 // copy under another locale.
 const SHARED = {
   settings: ["siteName", "siteUrl"],
-  header: ["logoImage", "logoDisplay", "logoInFooter", "favicon"],
-  hero: ["showSpecs"],
+  header: ["logoImage", "logoDisplay", "logoInFooter", "favicon", "logoSizeDesktop", "logoSizePhone"],
+  hero: ["showSpecs", "images", "interval"],
   marquee: ["showSection"],
   work: ["categories", "projects", "showSection"],
   services: ["showSection"],

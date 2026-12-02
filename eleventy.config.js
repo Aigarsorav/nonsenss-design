@@ -183,7 +183,8 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("brandImage", (src) => (src && brandMeta.get(src)) || null);
 
   // Data for the lightbox: one webp srcset + jpeg fallback per gallery image.
-  eleventyConfig.addFilter("galleryData", (gallery = []) =>
+  // `lang` picks the alt text when it is a per-language `{ en, et, ru }` object (hero images).
+  eleventyConfig.addFilter("galleryData", (gallery = [], lang = "en") =>
     JSON.stringify(
       gallery
         .filter((item) => item && item.image)
@@ -197,7 +198,7 @@ export default function (eleventyConfig) {
             type: best[0].sourceType,
             w: largest.width,
             h: largest.height,
-            alt: item.alt || "",
+            alt: (item.alt && typeof item.alt === "object" ? item.alt[lang] || item.alt.en : item.alt) || "",
           };
         })
     )

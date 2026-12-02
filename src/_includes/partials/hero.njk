@@ -1,6 +1,14 @@
 <section id="top" class="hero">
-  <div class="hero__media">
-    {{ t.hero.backgroundImage | picture(t.hero.backgroundAlt, "100vw", { loading: "eager", fetchpriority: "high", class: "hero__img" }) }}
+  {# Background slideshow: the first photo is real markup (loads with priority); main.js preloads the rest
+     after page load and swaps them in with a pixel-grid transition. Only the background changes. #}
+  {% set slides = (t.hero.images or []) | selectattr("image") %}
+  {% set interval = t.hero.interval | int %}
+  <div class="hero__media"{% if slides.length > 1 %} data-hero-slides data-interval="{{ interval if interval >= 2 else 5 }}" data-slides="{{ slides.slice(1) | galleryData(lang) }}"{% endif %}>
+    {% if slides.length %}
+    <div class="hero__slide is-active">
+      {{ slides[0].image | picture(slides[0].alt | tr(lang), "100vw", { loading: "eager", fetchpriority: "high", class: "hero__img" }) }}
+    </div>
+    {% endif %}
   </div>
   <div class="hero__shade hero__shade--v" aria-hidden="true"></div>
   <div class="hero__shade hero__shade--h" aria-hidden="true"></div>

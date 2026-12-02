@@ -3,6 +3,9 @@
 {# Logo modes: text (default) · logo · both. Without a usable image every mode falls back to text. #}
 {% set logo = h.logoImage | brandImage %}
 {% set logoMode = h.logoDisplay if logo and h.logoDisplay in ["logo", "both"] else "text" %}
+{# Logo image size settings (50–150 %, shared by every language), applied through CSS variables. #}
+{% set sizeD = h.logoSizeDesktop | int %}{% set sizeP = h.logoSizePhone | int %}
+{% set sizeD = sizeD if sizeD >= 50 and sizeD <= 150 else 100 %}{% set sizeP = sizeP if sizeP >= 50 and sizeP <= 150 else 100 %}
 {% macro langSwitch(class) %}
 <nav class="lang {{ class }}" aria-label="{{ h.languageLabel }}">
   {% for l in locales %}
@@ -14,7 +17,7 @@
   <div class="progress" aria-hidden="true"><div class="progress__bar" data-progress></div></div>
   <div class="site-header__bar">
     <div class="container site-header__inner">
-      <a href="{{ locale.url }}#top" class="logo logo--{{ logoMode }}">
+      <a href="{{ locale.url }}#top" class="logo logo--{{ logoMode }}"{% if logoMode != "text" %} style="--logo-scale-d: {{ sizeD / 100 }}; --logo-scale-m: {{ sizeP / 100 }}"{% endif %}>
         {% if logoMode != "text" %}
         {# Next to the text logo the image is decorative; on its own it carries the name. #}
         <img class="logo__img" src="{{ logo.url }}" width="{{ logo.width }}" height="{{ logo.height }}" alt="{{ (h.logoAlt or brandName) if logoMode == 'logo' else '' }}" decoding="async">
