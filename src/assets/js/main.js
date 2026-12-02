@@ -227,12 +227,17 @@
   // is painted onto a canvas tile by tile (a pixel-grid dissolve) over the current one, and swapped in.
   const heroMedia = $("[data-hero-slides]");
   if (heroMedia) {
-    const slides = [$(".hero__slide", heroMedia)];
+    // Resolves true once the photo is downloaded and decoded (false if it fails), so a transition
+    // never waits mid-way. Every slide gets one, including the server-rendered first photo.
+    const whenReady = (img) => (img ? img.decode().then(() => true, () => false) : Promise.resolve(false));
+    const first = $(".hero__slide", heroMedia);
+    first.ready = whenReady($("img", first));
+    const slides = [first];
     const extra = JSON.parse(heroMedia.dataset.slides || "[]");
     const delay = Math.max(2, Number(heroMedia.dataset.interval) || 5) * 1000;
     const DURATION = 1000; // whole transition
     const TILE_FADE = 260; // each tile's own fade within it
-    let current = 0;
+    let active = first; // tracked by element, so removing a broken slide can't shift it
     let timer = 0;
     let running = false;
     let heroVisible = true;
@@ -251,8 +256,7 @@
       img.src = data.src;
       wrap.append(img);
       heroMedia.append(wrap);
-      // Resolves once the photo is downloaded and decoded, so the transition never waits mid-way.
-      wrap.ready = img.decode().then(() => true, () => false);
+      wrap.ready = whenReady(img);
       return wrap;
     };
 
@@ -320,30 +324,38 @@
       requestAnimationFrame(frame);
     });
 
-    const show = async (next) => {
-      const from = slides[current], to = slides[next];
-      if (!(await to.ready)) { // broken image: drop it from the rotation
-        slides.splice(next, 1);
-        to.remove();
-        return;
+    // The next slide after the active one that loaded; broken ones are dropped from the rotation.
+    const nextReady = async () => {
+      while (slides.length > 1) {
+        const candidate = slides[(slides.indexOf(active) + 1) % slides.length];
+        if (await candidate.ready) return candidate;
+        slides.splice(slides.indexOf(candidate), 1);
+        candidate.remove();
       }
+      return null;
+    };
+
+    // Exactly one slide is marked active at any time.
+    const activate = (to) => {
+      slides.forEach((slide) => slide.classList.toggle("is-active", slide === to));
+      active = to;
+    };
+
+    const show = async (to) => {
       if (reduceMotion) {
         heroMedia.classList.add("is-fading");
-        to.classList.add("is-active");
-        from.classList.remove("is-active");
+        activate(to);
         await new Promise((r) => setTimeout(r, 1600));
       } else {
         heroMedia.classList.remove("is-fading");
         canvas && (canvas.hidden = false);
         await dissolve($("img", to));
-        to.classList.add("is-active");
-        from.classList.remove("is-active");
+        activate(to);
         // Clear the canvas once the new layer has painted underneath it.
         await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
         canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
         canvas.hidden = true;
       }
-      current = next;
     };
 
     const schedule = () => {
@@ -352,8 +364,14 @@
       timer = setTimeout(async () => {
         if (running || document.hidden || !heroVisible) return;
         running = true;
-        try { if (slides.length > 1) await show((current + 1) % slides.length); } finally { running = false; }
-        schedule();
+        let next = null;
+        try {
+          next = await nextReady();
+          if (next) await show(next);
+        } finally {
+          running = false;
+        }
+        if (next) schedule(); // nothing left to rotate to: stop
       }, delay);
     };
 
