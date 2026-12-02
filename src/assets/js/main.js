@@ -260,69 +260,111 @@
       return wrap;
     };
 
-    // Same crop as object-fit: cover; object-position: center.
-    const coverRect = (img, w, h) => {
-      const iw = img.naturalWidth, ih = img.naturalHeight;
-      const scale = Math.max(w / iw, h / ih);
-      const sw = w / scale, sh = h / scale;
-      return [(iw - sw) / 2, (ih - sh) / 2, sw, sh];
+    // The photo as a bitmap at its real pixel size. An <img> with srcset reports a density-corrected
+    // naturalWidth (e.g. 390 for a 480px file), which browsers don't apply consistently to drawImage's
+    // source rect, so crop maths on it drew the photo zoomed and shifted until the real slide took over.
+    const bitmapOf = (img) =>
+      window.createImageBitmap
+        ? createImageBitmap(img).catch(() => img)
+        : Promise.resolve(img);
+
+    // One axis of object-position ("50%", "0px", "left"...) as an offset of the drawn image inside its box.
+    const positionOffset = (value, free) => {
+      const v = { left: "0%", top: "0%", center: "50%", right: "100%", bottom: "100%" }[value] || value || "50%";
+      return v.endsWith("%") ? (free * parseFloat(v)) / 100 : parseFloat(v) || 0;
     };
 
-    const dissolve = (img) => new Promise((resolve) => {
+    // Paints `img` into `ctx` exactly as the browser lays out the slide's <img>: its own box inside
+    // the hero, object-fit: cover and its computed object-position. ctx is in CSS px.
+    const paintLikeSlide = (ctx, source, img) => {
+      const box = img.getBoundingClientRect();
+      const host = heroMedia.getBoundingClientRect();
+      const iw = source.width || source.naturalWidth, ih = source.height || source.naturalHeight;
+      const scale = Math.max(box.width / iw, box.height / ih);
+      const dw = iw * scale, dh = ih * scale;
+      const [px, py = "50%"] = getComputedStyle(img).objectPosition.split(/\s+/);
+      const x = box.left - host.left + positionOffset(px, box.width - dw);
+      const y = box.top - host.top + positionOffset(py, box.height - dh);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(box.left - host.left, box.top - host.top, box.width, box.height);
+      ctx.clip();
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(source, 0, 0, iw, ih, x, y, dw, dh);
+      ctx.restore();
+    };
+
+    const dissolve = async (img) => {
       if (!canvas) {
         canvas = document.createElement("canvas");
         canvas.className = "hero__canvas";
         canvas.setAttribute("aria-hidden", "true");
         heroMedia.append(canvas);
       }
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = heroMedia.clientWidth, h = heroMedia.clientHeight;
+      const source = await bitmapOf(img);
+      // The canvas covers the hero box at full device resolution (as the <img> is drawn).
+      const { width: w, height: h } = heroMedia.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
+      const sx = canvas.width / w, sy = canvas.height / h; // device px per CSS px, per axis
+      // The whole photo is painted once off-screen; tiles are then copied 1:1 in device pixels.
+      const full = document.createElement("canvas");
+      full.width = canvas.width;
+      full.height = canvas.height;
+      const fctx = full.getContext("2d");
+      fctx.setTransform(sx, 0, 0, sy, 0, 0);
+      paintLikeSlide(fctx, source, img);
+      if (source !== img && source.close) source.close();
       const ctx = canvas.getContext("2d");
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
       // Larger, fewer tiles on small screens; a multiple of the site's 44px grid on wide ones.
       const size = w < 640 ? 66 : 88;
       const cols = Math.ceil(w / size), rows = Math.ceil(h / size);
-      const [sx, sy, sw, sh] = coverRect(img, w, h);
-      const kx = sw / w, ky = sh / h;
+      const edge = (n, s) => Math.round(n * size * s);
       const tiles = [];
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
           // Random order with a slight left-to-right drift, so it reads as a sweep of pixels.
           const start = (Math.random() * 0.75 + (c / cols) * 0.25) * (DURATION - TILE_FADE);
-          tiles.push({ x: c * size, y: r * size, start, done: false });
+          const x = edge(c, sx), y = edge(r, sy);
+          const tw = Math.min(edge(c + 1, sx), canvas.width) - x;
+          const th = Math.min(edge(r + 1, sy), canvas.height) - y;
+          tiles.push({ x, y, w: tw, h: th, start, done: false });
         }
       }
       const accent = getComputedStyle(document.documentElement).getPropertyValue("--primary").trim() || "#d4ff3a";
-      let t0 = 0;
-      let left = tiles.length;
-      const frame = (now) => {
-        if (!t0) t0 = now;
-        const t = now - t0;
-        for (const tile of tiles) {
-          if (tile.done || t < tile.start) continue;
-          const a = Math.min(1, (t - tile.start) / TILE_FADE);
-          // Only the tiles that are still changing are redrawn.
-          ctx.clearRect(tile.x, tile.y, size, size);
-          ctx.globalAlpha = a;
-          ctx.drawImage(img, sx + tile.x * kx, sy + tile.y * ky, size * kx, size * ky, tile.x, tile.y, size, size);
-          if (a < 1) {
-            ctx.globalAlpha = (1 - a) * 0.55;
-            ctx.strokeStyle = accent;
-            ctx.lineWidth = 1;
-            ctx.strokeRect(tile.x + 0.5, tile.y + 0.5, size - 1, size - 1);
-          } else {
-            tile.done = true;
-            left--;
+      const line = Math.max(1, Math.round(dpr));
+      await new Promise((resolve) => {
+        let t0 = 0;
+        let left = tiles.length;
+        const frame = (now) => {
+          if (!t0) t0 = now;
+          const t = now - t0;
+          for (const tile of tiles) {
+            if (tile.done || t < tile.start) continue;
+            const a = Math.min(1, (t - tile.start) / TILE_FADE);
+            // Only the tiles that are still changing are redrawn.
+            ctx.clearRect(tile.x, tile.y, tile.w, tile.h);
+            ctx.globalAlpha = a;
+            ctx.drawImage(full, tile.x, tile.y, tile.w, tile.h, tile.x, tile.y, tile.w, tile.h);
+            if (a < 1) {
+              ctx.globalAlpha = (1 - a) * 0.55;
+              ctx.strokeStyle = accent;
+              ctx.lineWidth = line;
+              ctx.strokeRect(tile.x + line / 2, tile.y + line / 2, tile.w - line, tile.h - line);
+            } else {
+              tile.done = true;
+              left--;
+            }
           }
-        }
-        ctx.globalAlpha = 1;
-        if (left > 0) requestAnimationFrame(frame);
-        else resolve();
-      };
-      requestAnimationFrame(frame);
-    });
+          ctx.globalAlpha = 1;
+          if (left > 0) requestAnimationFrame(frame);
+          else resolve();
+        };
+        requestAnimationFrame(frame);
+      });
+    };
 
     // The next slide after the active one that loaded; broken ones are dropped from the rotation.
     const nextReady = async () => {
