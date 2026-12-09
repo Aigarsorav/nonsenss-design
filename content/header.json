@@ -1,5 +1,6 @@
 {
   "en": {
+    "logoSizePhone": "100",
     "logoSubtext": "",
     "nav": {
       "work": "Work",
@@ -10,6 +11,7 @@
     "mainNavLabel": "Main",
     "openMenuLabel": "Open menu",
     "logoInFooter": true,
+    "logoSizeDesktop": "80",
     "logoImage": "/images/uploads/ns-logo.svg",
     "favicon": "",
     "logoDisplay": "logo",
@@ -18,9 +20,7 @@
     "languageLabel": "Language",
     "closeMenuLabel": "Close menu",
     "logoAlt": "",
-    "buttonText": "Request a quote",
-    "logoSizeDesktop": "100",
-    "logoSizePhone": "100"
+    "buttonText": "Request a quote"
   },
   "et": {
     "logoSubtext": "",
@@ -33,6 +33,7 @@
     "mainNavLabel": "Peamenüü",
     "openMenuLabel": "Ava menüü",
     "logoInFooter": true,
+    "logoSizeDesktop": "80",
     "logoImage": "/images/uploads/ns-logo.svg",
     "favicon": "",
     "logoDisplay": "logo",
@@ -54,6 +55,7 @@
     "mainNavLabel": "Главное меню",
     "openMenuLabel": "Открыть меню",
     "logoInFooter": true,
+    "logoSizeDesktop": "80",
     "logoImage": "/images/uploads/ns-logo.svg",
     "favicon": "",
     "logoDisplay": "logo",
