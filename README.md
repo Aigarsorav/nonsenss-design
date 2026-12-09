@@ -1,9 +1,9 @@
 # Nonsenss — website
 
-Single-page static site built with [Eleventy](https://www.11ty.dev/) (vanilla CSS + vanilla JS, no frameworks), hosted on Vercel, edited through [Decap CMS](https://decapcms.org/) at `/admin`.
+Static site (landing page + two one-page sides, Motorsport and Print & Install) built with [Eleventy](https://www.11ty.dev/) (vanilla CSS + vanilla JS, no frameworks), hosted on Vercel, edited through [Decap CMS](https://decapcms.org/) at `/admin`.
 
 ```
-content/        ← every text and image on the site (edited by the CMS)
+content/        ← every text and image on the site (edited by the CMS): content/*.json = Motorsport, content/print/*.json = Print & Install, content/landing.json = landing page
 images/         ← source photos; images/uploads is where the CMS puts new ones
 src/            ← templates (Nunjucks), CSS, JS, CMS config — layout is fixed here
   _includes/    ← base layout + one partial per section

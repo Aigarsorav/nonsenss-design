@@ -8,17 +8,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ pageTitle }}</title>
   <meta name="description" content="{{ s.siteDescription }}">
-  <meta name="theme-color" content="#0f1012">
-  <link rel="canonical" href="{{ s.siteUrl }}{{ locale.url }}">
-  {% for l in locales %}
+  <meta name="theme-color" content="{{ '#2c2e32' if side == 'print' else '#0f1012' }}">
+  <link rel="canonical" href="{{ s.siteUrl }}{{ pageUrl }}">
+  {% for l in switcher %}
   <link rel="alternate" hreflang="{{ l.code }}" href="{{ s.siteUrl }}{{ l.url }}">
   {% endfor %}
-  <link rel="alternate" hreflang="x-default" href="{{ s.siteUrl }}/">
+  <link rel="alternate" hreflang="x-default" href="{{ s.siteUrl }}{{ switcher[0].url }}">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="{{ s.siteName }}">
   <meta property="og:title" content="{{ pageTitle }}">
   <meta property="og:description" content="{{ s.siteDescription }}">
-  <meta property="og:url" content="{{ s.siteUrl }}{{ locale.url }}">
+  <meta property="og:url" content="{{ s.siteUrl }}{{ pageUrl }}">
   <meta property="og:locale" content="{{ { en: 'en_GB', et: 'et_EE', ru: 'ru_RU' }[lang] }}">
   {% if s.shareImage %}
   <meta property="og:image" content="{{ s.siteUrl }}{{ s.shareImage | shareImage }}">
@@ -37,9 +37,9 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,100..151,600..800&display=swap">
   {% endif %}
   <link rel="stylesheet" href="/assets/css/main.css">
-  <script src="/assets/js/main.js" defer></script>
+  {% if side != "landing" %}<script src="/assets/js/main.js" defer></script>{% endif %}
 </head>
-<body>
+<body class="theme-{{ side }}">
   <a class="skip-link" href="#main">{{ t.header.skipLink }}</a>
   {{ content | safe }}
 </body>

@@ -9,6 +9,9 @@ export const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gi
 const HEIF_BRANDS = new Set(["heic", "heix", "mif1", "msf1"]);
 const EXTENSIONS = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif", "image/heic": "heic", "image/heif": "heif" };
 const LANGS = new Set(["en", "et", "ru"]);
+// Which side of the site the form was sent from (hidden field `side`); an unknown value counts as Motorsport.
+export const SIDES = { motorsport: "Motorsport", print: "Print & Install" };
+const SIDE_FOLDERS = { motorsport: "motorsport/", print: "print-install/" };
 const EMAIL_RE = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 const LIMITS = { name: 200, email: 200, phone: 60, vehicle: 200, race_date: 20, finish: 200, brief: 5000 };
 
@@ -73,14 +76,18 @@ export async function parseSubmission(form) {
     attachments.push({ filename: safeFilename(file.name, i, type), content: Buffer.from(bytes).toString("base64") });
   }
 
-  return { ...fields, language, need, attachments };
+  const side = Object.hasOwn(SIDES, text("side")) ? text("side") : "motorsport";
+
+  return { ...fields, language, side, need, attachments };
 }
 
 // Line breaks in a subject could break the email header.
 const oneLine = (v) => String(v).replace(/[\r\n\u2028\u2029]+/g, " ").trim();
 
 export function buildEmail(s) {
+  const sideLabel = SIDES[s.side] || SIDES.motorsport;
   const rows = [
+    ["Side", sideLabel],
     ["Name", s.name],
     ["Email", s.email],
     ["Phone", s.phone],
@@ -98,7 +105,7 @@ export function buildEmail(s) {
     `</table><h3 style="font-family:sans-serif">Brief</h3>` +
     `<p style="font-family:sans-serif;font-size:14px;white-space:pre-wrap">${escapeHtml(s.brief)}</p>`;
   return {
-    subject: `Quote request: ${oneLine(s.name)}${s.vehicle ? ` — ${oneLine(s.vehicle)}` : ""} [${s.language.toUpperCase()}]`.slice(0, 200),
+    subject: `[${sideLabel}] New quote request: ${oneLine(s.name)}${s.vehicle ? ` — ${oneLine(s.vehicle)}` : ""} [${s.language.toUpperCase()}]`.slice(0, 200),
     text: textBody,
     html: htmlBody,
   };
@@ -122,16 +129,16 @@ async function sendEmail(s, env) {
   if (!res.ok) throw new Error(`Resend ${res.status}: ${(await res.text()).slice(0, 300)}`);
 }
 
-const pagePath = (lang) => (lang === "en" ? "/" : `/${lang}/`);
+const pagePath = (lang, side = "motorsport") => `/${lang === "en" ? "" : lang + "/"}${SIDE_FOLDERS[side] || SIDE_FOLDERS.motorsport}`;
 
 export async function handleQuote(request, env) {
   // fetch() from the page asks for JSON; a plain no-JS form post gets a redirect back to the page.
   const wantsJson = (request.headers.get("accept") || "").includes("application/json");
-  const reply = (status, body, lang) =>
+  const reply = (status, body, lang, side) =>
     wantsJson
       ? Response.json(body, { status })
       : status === 200
-        ? new Response(null, { status: 303, headers: { Location: `${pagePath(lang)}?sent=1#quote` } })
+        ? new Response(null, { status: 303, headers: { Location: `${pagePath(lang, side)}?sent=1#quote` } })
         : new Response(body.error, { status, headers: { "Content-Type": "text/plain; charset=utf-8" } });
 
   if (!env.RESEND_API_KEY || !env.QUOTE_TO_EMAIL || !env.QUOTE_FROM_EMAIL) {
@@ -161,7 +168,7 @@ export async function handleQuote(request, env) {
     console.error("[quote]", err.message);
     return reply(502, { error: "Could not send the message." });
   }
-  return reply(200, { ok: true }, submission.language);
+  return reply(200, { ok: true }, submission.language, submission.side);
 }
 
 export function POST(request) {

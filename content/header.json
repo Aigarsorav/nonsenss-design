@@ -20,7 +20,8 @@
     "languageLabel": "Language",
     "closeMenuLabel": "Close menu",
     "logoAlt": "",
-    "buttonText": "Request a quote"
+    "buttonText": "Request a quote",
+    "switchLabel": "Print & Install →"
   },
   "et": {
     "logoSubtext": "",
@@ -42,7 +43,8 @@
     "languageLabel": "Keel",
     "closeMenuLabel": "Sulge menüü",
     "logoAlt": "",
-    "buttonText": "Küsi pakkumist"
+    "buttonText": "Küsi pakkumist",
+    "switchLabel": "Trükk ja paigaldus →"
   },
   "ru": {
     "logoSubtext": "Design",
@@ -64,6 +66,7 @@
     "languageLabel": "Язык",
     "closeMenuLabel": "Закрыть меню",
     "logoAlt": "",
-    "buttonText": "Запросить расчёт"
+    "buttonText": "Запросить расчёт",
+    "switchLabel": "Печать и монтаж →"
   }
 }

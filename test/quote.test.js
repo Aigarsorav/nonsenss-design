@@ -95,7 +95,7 @@ test("no-JS post with several files under photo_1 redirects back to the language
   f.append("photo_1", new File([JPEG], "b.jpg", { type: "image/jpeg" }));
   const res = await post(f, "text/html");
   assert.equal(res.status, 303);
-  assert.equal(res.headers.get("location"), "/et/?sent=1#quote");
+  assert.equal(res.headers.get("location"), "/et/motorsport/?sent=1#quote");
   assert.equal(sent[0].body.attachments.length, 2);
 });
 
@@ -139,6 +139,27 @@ test("HEIC/HEIF accepted only with an image brand; MP4/MOV rejected", async () =
 test("line breaks are stripped from name and vehicle in the subject", () => {
   const { subject } = buildEmail({ name: "Mari\r\nBcc: x@evil.test", vehicle: "R6\nX", email: "m@example.com", phone: "", race_date: "",
     finish: "", brief: "b", need: [], language: "en", attachments: [] });
-  assert.equal(subject, "Quote request: Mari Bcc: x@evil.test — R6 X [EN]");
+  assert.equal(subject, "[Motorsport] New quote request: Mari Bcc: x@evil.test — R6 X [EN]");
   assert.ok(!/[\r\n]/.test(subject));
+});
+
+test("the side the form came from is in the subject and the body (Print & Install)", async () => {
+  const res = await post(validForm({ side: "print" }));
+  assert.equal(res.status, 200);
+  const { body } = sent[0];
+  assert.equal(body.subject, "[Print & Install] New quote request: Mari Tamm — Yamaha R6 [ET]");
+  assert.ok(body.text.includes("Side: Print & Install"));
+});
+
+test("a missing or unknown side counts as Motorsport", async () => {
+  await post(validForm());
+  await post(validForm({ side: "<script>" }));
+  for (const { body } of sent) assert.ok(body.subject.startsWith("[Motorsport] New quote request"), body.subject);
+});
+
+test("no-JS post from Print & Install redirects back to that side's page", async () => {
+  const f = validForm({ side: "print", language: "ru" });
+  f.append("photo_1", new File([JPEG], "a.jpg", { type: "image/jpeg" }));
+  const res = await post(f, "text/html");
+  assert.equal(res.headers.get("location"), "/ru/print-install/?sent=1#quote");
 });

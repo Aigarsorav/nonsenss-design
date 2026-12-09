@@ -75,7 +75,7 @@ for (const [width, height] of SIZES) {
       const errors = [];
       page.on("pageerror", (e) => errors.push(e.message));
       await page.clock.install();
-      await page.goto(base + "/", { waitUntil: "load" });
+      await page.goto(base + "/motorsport/", { waitUntil: "load" });
       // Only the photo layers matter; hide the copy, shades and header that sit on top.
       await page.addStyleTag({ content: ".site-header, .hero__shade, .hero__content { visibility: hidden !important; }" });
       const clip = await page.locator(".hero__media").boundingBox();

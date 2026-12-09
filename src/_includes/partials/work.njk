@@ -1,5 +1,6 @@
 {% set w = t.work %}
 <section id="work">
+  <noscript><style>.work__grid [data-category][hidden] { display: block !important; }</style></noscript>
   <div class="container section work">
     <div class="work__head">
       <div>
@@ -9,18 +10,35 @@
         </div>
         <h2 class="h2 h2--xl">{{ w.headline | lines }}</h2>
       </div>
+      {# No "All" filter: the first category is selected on load. #}
       <div class="chips" role="group" aria-label="{{ w.label }}" data-filters>
-        <button type="button" class="chip chip--filter" data-filter="all" aria-pressed="true">{{ w.allLabel }}</button>
         {% for category in w.categories %}
-        <button type="button" class="chip chip--filter" data-filter="{{ category.id | categorySlug }}" aria-pressed="false">{{ category.name | tr(lang) }}</button>
+        <button type="button" class="chip chip--filter" data-filter="{{ category.id | categorySlug }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ category.name | tr(lang) }}</button>
         {% endfor %}
       </div>
     </div>
     <div class="work__grid" data-grid>
-      {% for project in w.projects %}{% if project.gallery and project.gallery.length %}
+      {% for category in w.categories %}
+      {% set slug = category.id | categorySlug %}
+      {% set isFirst = loop.first %}
+      {% if category.display == "grid" %}
+      {# Photo grid: up to 10 photos; a click opens the gallery popup at that photo. #}
+      {% set photos = ((category.photos or []) | selectattr("image") | list).slice(0, 10) %}
+      {% if photos.length %}
+      <div class="photogrid" data-category="{{ slug }}" data-gallery="{{ photos | galleryData(lang) }}" data-title="{{ category.name | tr(lang) }}"{% if not isFirst %} hidden{% endif %}>
+        {% for photo in photos %}
+        <button type="button" class="photogrid__item" data-index="{{ loop.index0 }}" aria-haspopup="dialog"
+          aria-label="{{ w.openGalleryLabel }}: {{ category.name | tr(lang) }} ({{ loop.index }} / {{ photos.length }})">
+          {{ photo.image | picture((photo.alt | tr(lang)) or (category.name | tr(lang)), "(min-width: 1024px) 270px, (min-width: 640px) 33vw, 50vw", { class: "photogrid__img" }) }}
+        </button>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% else %}
+      {% for project in w.projects %}{% if project.category == category.id and project.gallery and project.gallery.length %}
       {% set cover = project.gallery[0] %}
       {% set subtitle = project.subtitle | tr(lang) %}
-      <article class="card" data-category="{{ project.category | categorySlug }}" data-gallery="{{ project.gallery | galleryData(lang) }}" data-title="{{ project.title }}{% if subtitle %} — {{ subtitle }}{% endif %}">
+      <article class="card" data-category="{{ slug }}" data-gallery="{{ project.gallery | galleryData(lang) }}" data-title="{{ project.title }}{% if subtitle %} — {{ subtitle }}{% endif %}"{% if not isFirst %} hidden{% endif %}>
         <div class="card__media">
           {{ cover.image | picture((cover.alt | tr(lang)) or project.title, "(min-width: 1024px) 440px, (min-width: 640px) 50vw, 100vw", { class: "card__img" }) }}
           <div class="card__grid" aria-hidden="true"></div>
@@ -42,6 +60,8 @@
           aria-label="{{ w.openGalleryLabel }}: {{ project.title }} ({{ project.gallery.length }})"></button>
       </article>
       {% endif %}{% endfor %}
+      {% endif %}
+      {% endfor %}
     </div>
   </div>
 </section>

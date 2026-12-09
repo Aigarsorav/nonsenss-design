@@ -1,0 +1,15 @@
+---
+permalink: /sitemap.xml
+eleventyExcludeFromCollections: true
+---
+{%- set base = settings.en.siteUrl | trim -%}
+{%- set folders = ["", "motorsport/", "print-install/"] -%}
+{%- set codes = [["en", ""], ["et", "et/"], ["ru", "ru/"]] -%}
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+{% for folder in folders %}{% for c in codes %}  <url>
+    <loc>{{ base }}/{{ c[1] }}{{ folder }}</loc>
+{% for a in codes %}    <xhtml:link rel="alternate" hreflang="{{ a[0] }}" href="{{ base }}/{{ a[1] }}{{ folder }}"/>
+{% endfor %}    <xhtml:link rel="alternate" hreflang="x-default" href="{{ base }}/{{ folder }}"/>
+  </url>
+{% endfor %}{% endfor %}</urlset>

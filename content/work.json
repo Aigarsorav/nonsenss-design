@@ -4,7 +4,6 @@
     "galleryLabel": "Project gallery",
     "showSection": true,
     "openGalleryLabel": "Open gallery",
-    "allLabel": "All work",
     "headline": "Portfolio",
     "label": "Selected work",
     "projects": [
@@ -133,9 +132,27 @@
             "image": "/images/uploads/689008343_1421833106415591_5011525485704401830_n.jpg"
           }
         ]
+      }
+    ],
+    "categories": [
+      {
+        "id": "wraps",
+        "name": {
+          "en": "Livery design",
+          "et": "Kiled",
+          "ru": "Оклейка"
+        },
+        "display": "cards"
       },
       {
-        "gallery": [
+        "id": "graphics",
+        "name": {
+          "en": "MX graphics",
+          "et": "Võistlusgraafika",
+          "ru": "Гоночная графика"
+        },
+        "display": "grid",
+        "photos": [
           {
             "image": "/images/uploads/475534900_1306877070507948_5274601266320242810_n.jpg",
             "alt": {
@@ -150,27 +167,7 @@
               "en": "MX graphics & shirts"
             }
           }
-        ],
-        "title": "Aqva Triumph MX Graphics & Shirts",
-        "category": "graphics"
-      }
-    ],
-    "categories": [
-      {
-        "id": "wraps",
-        "name": {
-          "en": "Livery design",
-          "et": "Kiled",
-          "ru": "Оклейка"
-        }
-      },
-      {
-        "id": "graphics",
-        "name": {
-          "en": "MX graphics",
-          "et": "Võistlusgraafika",
-          "ru": "Гоночная графика"
-        }
+        ]
       },
       {
         "id": "helmets",
@@ -178,7 +175,9 @@
           "en": "Helmets",
           "et": "Trükk ja kleebised",
           "ru": "Печать и наклейки"
-        }
+        },
+        "display": "grid",
+        "photos": []
       },
       {
         "id": "fleet",
@@ -186,7 +185,9 @@
           "en": "Fleet livery",
           "et": "Transpordivahendid",
           "ru": "Средства транспорта"
-        }
+        },
+        "display": "grid",
+        "photos": []
       },
       {
         "id": "shirt",
@@ -194,7 +195,9 @@
           "en": "MX shirts",
           "et": "MX särgid",
           "ru": " MX jerseys"
-        }
+        },
+        "display": "grid",
+        "photos": []
       }
     ],
     "closeLabel": "Close gallery",
@@ -205,7 +208,6 @@
     "galleryLabel": "Projekti galerii",
     "showSection": true,
     "openGalleryLabel": "Ava galerii",
-    "allLabel": "Kõik tööd",
     "headline": "Kiled, komplektid\nja trükidetailid",
     "label": "Valitud tööd",
     "projects": [
@@ -364,7 +366,6 @@
     "galleryLabel": "Галерея проекта",
     "showSection": true,
     "openGalleryLabel": "Открыть галерею",
-    "allLabel": "Все работы",
     "headline": "Оклейка, комплекты\nи печатные детали",
     "label": "Избранные работы",
     "closeLabel": "Закрыть галерею",

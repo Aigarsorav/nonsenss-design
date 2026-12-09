@@ -55,7 +55,7 @@ async function openHero(blockImage) {
   const page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
   if (blockImage) await page.route((u) => u.pathname.includes(`/img/${blockImage}`), (r) => r.fulfill({ status: 404 }));
   await page.clock.install();
-  await page.goto(base + "/", { waitUntil: "load" });
+  await page.goto(base + "/motorsport/", { waitUntil: "load" });
   const slides = JSON.parse(await page.getAttribute("[data-hero-slides]", "data-slides"));
   const firstSrc = await page.evaluate(() => document.querySelector(".hero__slide img").currentSrc);
   return { page, names: [slideName(firstSrc), ...slides.map((s) => slideName(s.src))] };

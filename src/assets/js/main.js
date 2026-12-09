@@ -45,17 +45,18 @@
     if (e.key === "Escape" && menuOpen) { setMenu(false); toggle.focus(); }
   });
   // Same breakpoint as the full-menu media query in main.css.
-  window.matchMedia("(min-width: 960px)").addEventListener("change", (e) => { if (e.matches) setMenu(false); });
+  window.matchMedia("(min-width: 1180px)").addEventListener("change", (e) => { if (e.matches) setMenu(false); });
 
   /* ---------- Work filters (FLIP transition) ---------- */
   const grid = $("[data-grid]");
-  const cards = grid ? $$(".card", grid) : []; // the Work section can be switched off in the CMS
+  // Cards and photo grids are siblings, one set per category; the Work section can be switched off in the CMS.
+  const cards = grid ? $$(":scope > [data-category]", grid) : [];
   const filterButtons = $$("[data-filter]");
   let filterTimer;
 
   const applyFilter = (value) => {
     filterButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === value)));
-    const matches = (card) => value === "all" || card.dataset.category === value;
+    const matches = (card) => card.dataset.category === value;
 
     if (reduceMotion) {
       cards.forEach((card) => { card.hidden = !matches(card); });
@@ -142,7 +143,7 @@
     if (!single) { preload(gallery[(index + 1) % n]); preload(gallery[(index - 1 + n) % n]); }
   };
 
-  const openLightbox = (card) => {
+  const openLightbox = (card, start = 0) => {
     gallery = JSON.parse(card.dataset.gallery || "[]");
     if (!gallery.length) return;
     lastFocus = document.activeElement;
@@ -150,7 +151,7 @@
     lb.hidden = false;
     lbOpen = true;
     document.body.classList.add("is-locked");
-    show(0);
+    show(start);
     requestAnimationFrame(() => lb.classList.add("is-open"));
     lbClose.focus({ preventScroll: true });
   };
@@ -171,6 +172,8 @@
   };
 
   $$(".card__hit").forEach((btn) => btn.addEventListener("click", () => openLightbox(btn.closest(".card"))));
+  $$(".photogrid__item").forEach((btn) =>
+    btn.addEventListener("click", () => openLightbox(btn.closest(".photogrid"), Number(btn.dataset.index) || 0)));
   lbPrev.addEventListener("click", () => show(index - 1));
   lbNext.addEventListener("click", () => show(index + 1));
   lbClose.addEventListener("click", closeLightbox);

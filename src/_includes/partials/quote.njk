@@ -28,12 +28,13 @@
     </div>
 
     <div class="quote__panel" data-quote data-error="{{ f.errorMessage }}">
-      {# One form shared by every language; /api/quote emails it, and `language` tells you which page it came from. #}
+      {# One form shared by every language; /api/quote emails it, and `language` and `side` tell you which page it came from. #}
       <form class="qform" name="quote" method="POST" action="/api/quote" enctype="multipart/form-data"
         data-quote-form
         data-msg-one="{{ f.photosAttachedOne }}" data-msg-many="{{ f.photosAttachedMany }}"
         data-msg-default="{{ f.photosButton }}" data-msg-too-large="{{ f.photosTooLarge }}">
         <input type="hidden" name="language" value="{{ lang }}">
+        <input type="hidden" name="side" value="{{ side }}">
         <input type="hidden" name="need" value="" data-need-summary>
         <p class="visually-hidden" aria-hidden="true">
           <label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label>

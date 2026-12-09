@@ -1,0 +1,74 @@
+{
+  "en": {
+    "instagramLabel": "Instagram",
+    "elsewhereLabel": "Elsewhere",
+    "phone": "+372 52 98 424",
+    "tagline": "Designed, printed, applied locally",
+    "hours": "Mon–Fri 09:00–18:00",
+    "contactLabel": "Contact",
+    "links": [
+      {
+        "label": "Request a quote",
+        "url": "#quote",
+        "muted": false
+      },
+      {
+        "label": "Studio login",
+        "url": "/admin/",
+        "muted": true
+      }
+    ],
+    "email": "info@nonsenss.com",
+    "description": "Design · Print · Install. Workshop and print floor in Tallinn, Estonia. ",
+    "instagramUrl": "https://www.instagram.com/nonsenssdesign",
+    "showElsewhere": true
+  },
+  "et": {
+    "instagramLabel": "Instagram",
+    "elsewhereLabel": "Mujal",
+    "phone": "+372 52 98 424",
+    "tagline": "Kujundatud, trükitud ja paigaldatud kohapeal",
+    "hours": "E–R 09:00–18:00",
+    "contactLabel": "Kontakt",
+    "links": [
+      {
+        "label": "Küsi pakkumist",
+        "url": "#quote",
+        "muted": false
+      },
+      {
+        "label": "Stuudio sisselogimine",
+        "url": "/admin/",
+        "muted": true
+      }
+    ],
+    "email": "info@nonsenss.com",
+    "description": "Disain · Print · Paigaldus. Töökoda ja trükisaal Tallinnas. ",
+    "instagramUrl": "https://www.instagram.com/nonsenssdesign",
+    "showElsewhere": true
+  },
+  "ru": {
+    "instagramLabel": "Instagram",
+    "elsewhereLabel": "Мы в сети",
+    "phone": "+372 52 98 424",
+    "tagline": "Дизайн, печать и установка — всё на месте",
+    "hours": "Пн–Пт 09:00–18:00",
+    "contactLabel": "Контакты",
+    "links": [
+      {
+        "label": "Запросить расчёт",
+        "url": "#quote",
+        "muted": false
+      },
+      {
+        "label": "Вход для студии",
+        "url": "/admin/",
+        "muted": true
+      }
+    ],
+    "email": "info@nonsenss.com",
+    "description": "Оклейка · Печать · Гоночная графика. Мастерская и печатный цех в Таллине, Эстония. Комплекты отправляем по всей Европе.",
+    "instagramUrl": "https://www.instagram.com/nonsenssdesign",
+    "showElsewhere": true
+  }
+}

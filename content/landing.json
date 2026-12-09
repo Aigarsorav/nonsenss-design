@@ -1,0 +1,33 @@
+{
+  "en": {
+    "heading": "Choose a side",
+    "siteTitle": "Motorsport graphics, print & installation in Tallinn",
+    "siteDescription": "Nonsenss: race graphics and livery for motorsport, plus print and installation for interiors, shops and fleets. Designed, printed and fitted under one roof in Tallinn, Estonia.",
+    "motorsportPhoto": "/images/uploads/landing-motorsport.jpg",
+    "motorsportLogo": "/images/uploads/landing-logo-motorsport.svg",
+    "motorsportLabel": "Motorsport",
+    "motorsportLink": "Enter",
+    "printPhoto": "/images/uploads/landing-print-install.jpg",
+    "printLogo": "/images/uploads/landing-logo-print-install.svg",
+    "printLabel": "Print & Install",
+    "printLink": "Enter"
+  },
+  "et": {
+    "heading": "Vali pool",
+    "siteTitle": "Võistlusgraafika, trükk ja paigaldus Tallinnas",
+    "siteDescription": "Nonsenss: võistlusgraafika ja kiled motospordile ning trükk ja paigaldus sisustusele, kauplustele ja autopargile. Disain, trükk ja paigaldus ühe katuse all Tallinnas.",
+    "motorsportLabel": "Motorsport",
+    "motorsportLink": "Sisene",
+    "printLabel": "Trükk ja paigaldus",
+    "printLink": "Sisene"
+  },
+  "ru": {
+    "heading": "Выберите направление",
+    "siteTitle": "Гоночная графика, печать и монтаж в Таллине",
+    "siteDescription": "Nonsenss: гоночная графика и оклейка для мотоспорта, а также печать и монтаж для интерьеров, магазинов и автопарков. Дизайн, печать и установка под одной крышей в Таллине.",
+    "motorsportLabel": "Мотоспорт",
+    "motorsportLink": "Войти",
+    "printLabel": "Печать и монтаж",
+    "printLink": "Войти"
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "en": {
+    "logoSizePhone": "100",
+    "logoSubtext": "",
+    "nav": {
+      "work": "Work",
+      "services": "Services",
+      "process": "Process",
+      "studio": "Studio"
+    },
+    "mainNavLabel": "Main",
+    "openMenuLabel": "Open menu",
+    "logoInFooter": true,
+    "logoSizeDesktop": "60",
+    "logoImage": "/images/uploads/ns-logo.svg",
+    "favicon": "",
+    "logoDisplay": "logo",
+    "logoText": "Print & Install",
+    "skipLink": "Skip to content",
+    "languageLabel": "Language",
+    "closeMenuLabel": "Close menu",
+    "logoAlt": "",
+    "buttonText": "Request a quote",
+    "switchLabel": "Motorsport →"
+  },
+  "et": {
+    "logoSubtext": "",
+    "nav": {
+      "work": "Tööd",
+      "services": "Teenused",
+      "process": "Protsess",
+      "studio": "Stuudio"
+    },
+    "mainNavLabel": "Peamenüü",
+    "openMenuLabel": "Ava menüü",
+    "logoInFooter": true,
+    "logoSizeDesktop": "60",
+    "logoImage": "/images/uploads/ns-logo.svg",
+    "favicon": "",
+    "logoDisplay": "logo",
+    "logoText": "",
+    "skipLink": "Hüppa sisu juurde",
+    "languageLabel": "Keel",
+    "closeMenuLabel": "Sulge menüü",
+    "logoAlt": "",
+    "buttonText": "Küsi pakkumist",
+    "switchLabel": "Motorsport →"
+  },
+  "ru": {
+    "logoSubtext": "",
+    "nav": {
+      "work": "Работы",
+      "services": "Услуги",
+      "process": "Процесс",
+      "studio": "Студия"
+    },
+    "mainNavLabel": "Главное меню",
+    "openMenuLabel": "Открыть меню",
+    "logoInFooter": true,
+    "logoSizeDesktop": "60",
+    "logoImage": "/images/uploads/ns-logo.svg",
+    "favicon": "",
+    "logoDisplay": "logo",
+    "logoText": "Print & Install",
+    "skipLink": "К содержимому",
+    "languageLabel": "Язык",
+    "closeMenuLabel": "Закрыть меню",
+    "logoAlt": "",
+    "buttonText": "Запросить расчёт",
+    "switchLabel": "Мотоспорт →"
+  }
+}

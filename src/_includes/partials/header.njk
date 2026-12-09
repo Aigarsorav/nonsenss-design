@@ -6,9 +6,10 @@
 {# Logo image size settings (50–150 %, shared by every language), applied through CSS variables. #}
 {% set sizeD = h.logoSizeDesktop | int %}{% set sizeP = h.logoSizePhone | int %}
 {% set sizeD = sizeD if sizeD >= 50 and sizeD <= 150 else 100 %}{% set sizeP = sizeP if sizeP >= 50 and sizeP <= 150 else 100 %}
+{% set otherSideUrl = urls.print if side == "motorsport" else urls.motorsport %}
 {% macro langSwitch(class) %}
 <nav class="lang {{ class }}" aria-label="{{ h.languageLabel }}">
-  {% for l in locales %}
+  {% for l in switcher %}
   <a href="{{ l.url }}" class="lang__link" lang="{{ l.code }}" hreflang="{{ l.code }}" title="{{ l.name }}"{% if l.code == lang %} aria-current="page"{% endif %}>{{ l.label }}</a>
   {% endfor %}
 </nav>
@@ -17,7 +18,7 @@
   <div class="progress" aria-hidden="true"><div class="progress__bar" data-progress></div></div>
   <div class="site-header__bar">
     <div class="container site-header__inner">
-      <a href="{{ locale.url }}#top" class="logo logo--{{ logoMode }}"{% if logoMode != "text" %} style="--logo-scale-d: {{ sizeD / 100 }}; --logo-scale-m: {{ sizeP / 100 }}"{% endif %}>
+      <a href="{{ urls.landing }}" class="logo logo--{{ logoMode }}"{% if logoMode != "text" %} style="--logo-scale-d: {{ sizeD / 100 }}; --logo-scale-m: {{ sizeP / 100 }}"{% endif %}>
         {% if logoMode != "text" %}
         {# Next to the text logo the image is decorative; on its own it carries the name. #}
         <img class="logo__img" src="{{ logo.url }}" width="{{ logo.width }}" height="{{ logo.height }}" alt="{{ (h.logoAlt or brandName) if logoMode == 'logo' else '' }}" decoding="async">
@@ -34,6 +35,7 @@
         {% if show.services %}<a href="#services" class="nav__link">{{ h.nav.services }}</a>{% endif %}
         {% if show.process %}<a href="#process" class="nav__link">{{ h.nav.process }}</a>{% endif %}
         {% if show.studio %}<a href="#studio" class="nav__link">{{ h.nav.studio }}</a>{% endif %}
+        {% if h.switchLabel %}<a href="{{ otherSideUrl }}" class="nav__link nav__link--switch" data-switch-side>{{ h.switchLabel }}</a>{% endif %}
         {{ langSwitch("lang--nav") }}
         {% if show.quote %}<a href="#quote" class="btn btn--primary btn--nav">{{ h.buttonText }}</a>{% endif %}
       </nav>
@@ -50,6 +52,7 @@
       {% if show.services %}<a href="#services" class="mobile-menu__link">{{ h.nav.services }}</a>{% endif %}
       {% if show.process %}<a href="#process" class="mobile-menu__link">{{ h.nav.process }}</a>{% endif %}
       {% if show.studio %}<a href="#studio" class="mobile-menu__link">{{ h.nav.studio }}</a>{% endif %}
+      {% if h.switchLabel %}<a href="{{ otherSideUrl }}" class="mobile-menu__link mobile-menu__link--switch" data-switch-side>{{ h.switchLabel }}</a>{% endif %}
       {% if show.quote %}<a href="#quote" class="mobile-menu__cta">{{ h.buttonText }}</a>{% endif %}
       {{ langSwitch("lang--menu") }}
     </nav>

@@ -15,11 +15,15 @@ const imageMeta = new Map();
 
 // Logo and favicon (content/header.json). They keep their transparency and vector format,
 // so they skip the photo pipeline above and get their own small one below.
-const BRAND_KEYS = new Set(["logoImage", "favicon"]);
+// Both sides have their own header.json; the landing page logos live in landing.json.
+const BRAND_KEYS = new Set(["logoImage", "favicon", "motorsportLogo", "printLogo"]);
+const BRAND_FILES = ["header.json", "print/header.json", "landing.json"];
 const BRAND_PATTERN = /^\/?images\/.+\.(svg|png|webp)$/i;
 const BRAND_OUTPUT = {
   logoImage: { width: 640, format: "webp" }, // shown at most ~40px tall; 640px wide covers retina for any sane logo
   favicon: { width: 192, format: "png" },
+  motorsportLogo: { width: 1200, format: "webp" },
+  printLogo: { width: 1200, format: "webp" },
 };
 const brandMeta = new Map();
 
@@ -38,12 +42,15 @@ function collectImagePaths(value, found = new Set()) {
 
 async function processBrandImages() {
   brandMeta.clear();
-  const headerFile = path.join(CONTENT_DIR, "header.json");
-  if (!fs.existsSync(headerFile)) return;
-  const header = JSON.parse(fs.readFileSync(headerFile, "utf8")).en || {};
-  for (const key of BRAND_KEYS) {
-    const src = header[key];
-    if (!src) continue;
+  const entries = [];
+  for (const name of BRAND_FILES) {
+    const file = path.join(CONTENT_DIR, name);
+    if (!fs.existsSync(file)) continue;
+    const en = JSON.parse(fs.readFileSync(file, "utf8")).en || {};
+    for (const key of BRAND_KEYS) if (en[key] && !brandMeta.has(en[key])) entries.push([key, en[key]]);
+  }
+  for (const [key, src] of entries) {
+    if (brandMeta.has(src)) continue;
     const file = String(src).replace(/^\//, "");
     if (!BRAND_PATTERN.test(src) || !fs.existsSync(file)) {
       console.warn(`[images] ${key}: "${src}" is missing or not an SVG/PNG/WebP file — ignored.`);
@@ -69,9 +76,13 @@ async function processBrandImages() {
 
 async function processContentImages() {
   const found = new Set();
-  for (const file of fs.readdirSync(CONTENT_DIR)) {
-    if (!file.endsWith(".json")) continue;
-    collectImagePaths(JSON.parse(fs.readFileSync(path.join(CONTENT_DIR, file), "utf8")), found);
+  // content/*.json (Motorsport + landing) and content/print/*.json (Print & Install).
+  for (const dir of [CONTENT_DIR, path.join(CONTENT_DIR, "print")]) {
+    if (!fs.existsSync(dir)) continue;
+    for (const file of fs.readdirSync(dir)) {
+      if (!file.endsWith(".json")) continue;
+      collectImagePaths(JSON.parse(fs.readFileSync(path.join(dir, file), "utf8")), found);
+    }
   }
   await Promise.all(
     [...found].map(async (src) => {

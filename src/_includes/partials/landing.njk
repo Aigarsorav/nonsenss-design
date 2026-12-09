@@ -1,0 +1,32 @@
+{% set l = t.landing %}
+{% set sides = [
+  { key: "motorsport", cls: "left", url: urls.motorsport, label: l.motorsportLabel, link: l.motorsportLink, photo: l.motorsportPhoto, logo: l.motorsportLogo | brandImage },
+  { key: "print", cls: "right", url: urls.print, label: l.printLabel, link: l.printLink, photo: l.printPhoto, logo: l.printLogo | brandImage }
+] %}
+<main id="main" class="landing" data-landing>
+  <h1 class="visually-hidden">{{ t.settings.siteName }} — {{ l.heading }}</h1>
+  <nav class="lang lang--landing" aria-label="{{ t.header.languageLabel }}">
+    {% for loc in switcher %}
+    <a href="{{ loc.url }}" class="lang__link" lang="{{ loc.code }}" hreflang="{{ loc.code }}" title="{{ loc.name }}"{% if loc.code == lang %} aria-current="page"{% endif %}>{{ loc.label }}</a>
+    {% endfor %}
+  </nav>
+  {% for side in sides %}
+  <a class="landing__side landing__side--{{ side.cls }}" href="{{ side.url }}" data-side="{{ side.key }}" hreflang="{{ lang }}">
+    <span class="landing__photo" aria-hidden="true">
+      {% if side.photo %}{{ side.photo | picture("", "(min-width: 768px) 65vw, 100vw", { class: "landing__img", loading: "eager", fetchpriority: ("high" if loop.first else false) }) }}{% endif %}
+    </span>
+    <span class="landing__scrim" aria-hidden="true"></span>
+    <span class="landing__content">
+      {% if side.logo %}
+      <img class="landing__logo" src="{{ side.logo.url }}" width="{{ side.logo.width }}" height="{{ side.logo.height }}" alt="{{ t.settings.siteName }}" decoding="async">
+      {% else %}
+      <span class="landing__logo landing__logo--text" aria-hidden="true">{{ t.settings.siteName }}.</span>
+      {% endif %}
+      <span class="landing__label">{{ side.label }}</span>
+      <span class="landing__enter"><span>{{ side.link }}</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+      </span>
+    </span>
+  </a>
+  {% endfor %}
+</main>
