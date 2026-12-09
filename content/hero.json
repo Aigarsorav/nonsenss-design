@@ -1,47 +1,47 @@
 {
   "en": {
     "headlineHighlight": "gate drop",
+    "interval": 5,
     "secondaryButton": "See the work",
     "eyebrow": "Tallinn, Estonia · Design & production studio.",
     "intro": "Design, printing and race graphics for motorsport and anything else with a motor. Designed, printed and fitted under one roof .",
     "headline": "Graphics built\nfor the",
     "primaryButton": "Request a quote",
-    "showSpecs": false,
     "images": [
       {
         "image": "/images/uploads/ktm_hk1a.png",
         "alt": {
-          "en": "Matte black rally car with custom graphics in the wrap studio",
-          "et": "Mattmust ralliauto eritellimusel graafikaga kilestuudios",
-          "ru": "Матово-чёрный раллийный автомобиль с индивидуальной графикой в студии оклейки"
+          "en": "Custom made MX stickers with chrome base",
+          "et": "Kroomitud põhjaga eritellimusel valmistatud motokrossikleebised",
+          "ru": "Изготовленные на заказ наклейки для мотокросса с хромированной основой"
         }
       },
       {
-        "image": "/images/uploads/hero-motocross-dust.jpg",
+        "image": "/images/uploads/860365745_1573240037941563_4665668769651070244_n.jpg",
         "alt": {
-          "en": "Motocross rider riding through a cloud of dust",
-          "et": "Motokrossisõitja tolmupilves",
-          "ru": "Мотокроссмен в облаке пыли"
+          "en": "Full van wrap with custom design",
+          "et": "Kaubiku täielik ülekiletamine personaalse disainiga",
+          "ru": "Полное оклеивание фургона по индивидуальному дизайну"
         }
       },
       {
-        "image": "/images/uploads/hero-livery-garage.jpg",
+        "image": "/images/uploads/895364099_1578031024129131_2857042328041305402_n.jpg",
         "alt": {
-          "en": "Black car with a yellow graphic wrap in a dark parking garage",
-          "et": "Kollase graafikaga kilestatud must auto pimedas parklas",
-          "ru": "Чёрный автомобиль с жёлтой графикой в тёмном паркинге"
+          "en": "Ford Fiesta Rally2 livery design",
+          "et": "Ford Fiesta Rally2 täielik ülekiletamine",
+          "ru": "Полная оклейка автомобиля Ford Fiesta Rally2"
         }
       },
       {
-        "image": "/images/uploads/hero-print-workshop.jpg",
+        "image": "/images/uploads/929894975_1610676764197890_5602095296790531402_n.jpg",
         "alt": {
-          "en": "Large-format printer in the print workshop",
-          "et": "Suureformaadiline printer trükitöökojas",
-          "ru": "Широкоформатный принтер в печатном цехе"
+          "en": "Snowmobile custom wrap design",
+          "et": "Personaalne lumesaani kleebistekomplekt",
+          "ru": "Разработка индивидуального дизайна оклейки для снегохода"
         }
       }
     ],
-    "interval": 5
+    "showSpecs": false
   },
   "et": {
     "headlineHighlight": "stardiks",
