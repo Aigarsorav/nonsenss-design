@@ -187,6 +187,14 @@
           "et": "Transpordivahendid",
           "ru": "Средства транспорта"
         }
+      },
+      {
+        "id": "shirt",
+        "name": {
+          "en": "MX shirts",
+          "et": "MX särgid",
+          "ru": " MX jerseys"
+        }
       }
     ],
     "closeLabel": "Close gallery",
@@ -326,6 +334,26 @@
             "image": "/images/uploads/689008343_1421833106415591_5011525485704401830_n.jpg"
           }
         ]
+      },
+      {
+        "gallery": [
+          {
+            "image": "/images/uploads/475534900_1306877070507948_5274601266320242810_n.jpg",
+            "alt": {
+              "en": "MX graphics & shirts",
+              "et": "MX kleebised ja särgid"
+            }
+          },
+          {
+            "image": "/images/uploads/482063020_1328017168393938_8937087879759304081_n.jpg",
+            "alt": {
+              "et": "MX kleebised ja särgid",
+              "en": "MX graphics & shirts"
+            }
+          }
+        ],
+        "title": "Aqva Triumph MX Graphics & Shirts",
+        "category": "graphics"
       }
     ],
     "closeLabel": "Sulge galerii",
