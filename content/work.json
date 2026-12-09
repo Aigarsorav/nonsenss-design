@@ -57,7 +57,18 @@
       },
       {
         "title": "P.Enok Skoda Rally2 Livery",
-        "category": "wraps"
+        "category": "wraps",
+        "gallery": [
+          {
+            "image": "/images/uploads/fabia_enok26_2.jpg"
+          },
+          {
+            "image": "/images/uploads/fabia_enok26_3.jpg"
+          },
+          {
+            "image": "/images/uploads/fabia_enok26_1.jpg"
+          }
+        ]
       }
     ],
     "categories": [
