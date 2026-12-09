@@ -72,8 +72,12 @@ test("slideshow cycles through every photo, including the first, for 3+ full cyc
 });
 
 test("a photo that fails to load is skipped cleanly and the rest keep cycling", async () => {
-  const { page, names } = await openHero("hero-livery-garage");
-  const working = names.filter((n) => n !== "hero-livery-garage");
+  // Block the second configured hero photo, whatever it is, so the test doesn't depend on specific content.
+  const configured = JSON.parse(fs.readFileSync("content/hero.json", "utf8")).en.images;
+  assert.ok(configured.length >= 3, "needs at least 3 hero images so 2 keep cycling");
+  const blocked = path.basename(configured[1].image, path.extname(configured[1].image));
+  const { page, names } = await openHero(blocked);
+  const working = names.filter((n) => n !== blocked);
   assert.ok(working.length < names.length, "the blocked photo is in the content");
   const seen = await run(page, { transitions: working.length * 3 + 1 });
   const expected = Array.from({ length: working.length * 3 + 1 }, (_, i) => working[i % working.length]);
