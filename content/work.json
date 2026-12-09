@@ -133,6 +133,26 @@
             "image": "/images/uploads/689008343_1421833106415591_5011525485704401830_n.jpg"
           }
         ]
+      },
+      {
+        "gallery": [
+          {
+            "image": "/images/uploads/475534900_1306877070507948_5274601266320242810_n.jpg",
+            "alt": {
+              "en": "MX graphics & shirts",
+              "et": "MX kleebised ja särgid"
+            }
+          },
+          {
+            "image": "/images/uploads/482063020_1328017168393938_8937087879759304081_n.jpg",
+            "alt": {
+              "et": "MX kleebised ja särgid",
+              "en": "MX graphics & shirts"
+            }
+          }
+        ],
+        "title": "Aqva Triumph MX Graphics & Shirts",
+        "category": "graphics"
       }
     ],
     "categories": [
@@ -230,7 +250,82 @@
       },
       {
         "title": "P.Enok Skoda Rally2 Livery",
+        "category": "wraps",
+        "gallery": [
+          {
+            "image": "/images/uploads/fabia_enok26_2.jpg"
+          },
+          {
+            "image": "/images/uploads/fabia_enok26_3.jpg"
+          },
+          {
+            "image": "/images/uploads/fabia_enok26_1.jpg"
+          }
+        ],
+        "year": "2026"
+      },
+      {
+        "title": "G.Greensmith Toyota Rally Livery",
+        "gallery": [
+          {
+            "image": "/images/uploads/yaris_greensmith_1.jpg"
+          },
+          {
+            "image": "/images/uploads/yaris_greensmith_0.jpg"
+          },
+          {
+            "image": "/images/uploads/yaris_greensmith_2.jpg"
+          }
+        ],
+        "year": "2026",
         "category": "wraps"
+      },
+      {
+        "title": "K.Kasari Ford Fiesta Rally2",
+        "year": "2025",
+        "category": "wraps",
+        "gallery": [
+          {
+            "image": "/images/uploads/861789771_1578031040795796_4811440559905039904_n.jpg"
+          },
+          {
+            "image": "/images/uploads/891568300_1578031010795799_5217766229168194241_n.jpg"
+          },
+          {
+            "image": "/images/uploads/861598878_1578031034129130_7558322554975394893_n.jpg"
+          }
+        ]
+      },
+      {
+        "title": "K.Torn Ford Fiesta Proto",
+        "gallery": [
+          {
+            "image": "/images/uploads/486555908_1103203168278588_2249753902998450048_n.jpg"
+          },
+          {
+            "image": "/images/uploads/486792967_1103202991611939_1329313844027021893_n.jpg"
+          },
+          {
+            "image": "/images/uploads/486853225_1103202748278630_5230493102012793734_n.jpg"
+          }
+        ],
+        "category": "wraps"
+      },
+      {
+        "title": "Gaz 52 Open ",
+        "year": "2026",
+        "category": "wraps",
+        "gallery": [
+          {
+            "image": "/images/uploads/689481098_1421832976415604_9092475170649306066_n.jpg"
+          },
+          {
+            "image": "/images/uploads/688444800_1421833103082258_6258899727344821333_n.jpg"
+          },
+          {
+            "image": "/images/uploads/689008343_1421833106415591_5011525485704401830_n.jpg"
+          }
+        ]
       }
     ],
     "closeLabel": "Sulge galerii",
