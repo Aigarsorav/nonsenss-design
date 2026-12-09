@@ -70,6 +70,22 @@
           }
         ],
         "year": "2026"
+      },
+      {
+        "title": "G.Greensmith Toyota Rally Livery",
+        "gallery": [
+          {
+            "image": "/images/uploads/yaris_greensmith_1.jpg"
+          },
+          {
+            "image": "/images/uploads/yaris_greensmith_0.jpg"
+          },
+          {
+            "image": "/images/uploads/yaris_greensmith_2.jpg"
+          }
+        ],
+        "year": "2026",
+        "category": "wraps"
       }
     ],
     "categories": [
