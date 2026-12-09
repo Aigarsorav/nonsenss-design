@@ -16,11 +16,12 @@ const imageMeta = new Map();
 // Logo and favicon (content/header.json). They keep their transparency and vector format,
 // so they skip the photo pipeline above and get their own small one below.
 // Both sides have their own header.json; the landing page logos live in landing.json.
-const BRAND_KEYS = new Set(["logoImage", "favicon", "motorsportLogo", "printLogo"]);
+const BRAND_KEYS = new Set(["logoImage", "logoImageDark", "favicon", "motorsportLogo", "printLogo"]);
 const BRAND_FILES = ["header.json", "print/header.json", "landing.json"];
 const BRAND_PATTERN = /^\/?images\/.+\.(svg|png|webp)$/i;
 const BRAND_OUTPUT = {
   logoImage: { width: 640, format: "webp" }, // shown at most ~40px tall; 640px wide covers retina for any sane logo
+  logoImageDark: { width: 640, format: "webp" }, // Print & Install: dark logo for the light header
   favicon: { width: 192, format: "png" },
   motorsportLogo: { width: 1200, format: "webp" },
   printLogo: { width: 1200, format: "webp" },

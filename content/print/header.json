@@ -21,7 +21,8 @@
     "closeMenuLabel": "Close menu",
     "logoAlt": "",
     "buttonText": "Request a quote",
-    "switchLabel": "Motorsport →"
+    "switchLabel": "Motorsport →",
+    "logoImageDark": "/images/uploads/ns-logo-dark.svg"
   },
   "et": {
     "logoSubtext": "",

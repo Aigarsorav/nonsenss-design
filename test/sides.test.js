@@ -114,17 +114,66 @@ for (const url of ["/motorsport/", "/print-install/"]) {
   });
 }
 
-test("print side uses the flipped theme; the quote form records the side", async () => {
-  const bg = async (url) => {
+// WCAG relative luminance / contrast of two "rgb(...)" strings.
+const lum = (c) => {
+  const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+
+test("print side is a light theme with black panels; the quote form records the side", async () => {
+  const read = async (url) => {
     const page = await open(url);
-    const v = await page.evaluate(() => [getComputedStyle(document.body).backgroundColor, getComputedStyle(document.querySelector(".qform")).backgroundColor]);
+    const v = await page.evaluate(() => {
+      const css = (sel, prop) => getComputedStyle(document.querySelector(sel))[prop];
+      return {
+        body: css("body", "backgroundColor"), text: css(".hero__title", "color"), eyebrowNum: css("#process .num", "color"),
+        panel: css(".qform", "backgroundColor"), footer: css(".footer", "backgroundColor"), band: css(".band", "backgroundColor"),
+        h2: css(".h2", "color"), muted: css(".work .label-tech", "color"),
+      };
+    });
     const side = await page.$eval('input[name="side"]', (i) => i.value);
     await page.close();
     return { v, side };
   };
-  const m = await bg("/motorsport/");
-  const p = await bg("/print-install/");
+  const m = await read("/motorsport/");
+  const p = await read("/print-install/");
   assert.equal(m.side, "motorsport");
   assert.equal(p.side, "print");
-  assert.deepEqual(p.v, [m.v[1], m.v[0]], "print: main background = motorsport panel colour and vice versa");
+  assert.ok(lum(p.v.body) > 0.8, "light main background");
+  assert.ok(lum(m.v.body) < 0.01, "motorsport stays black");
+  for (const k of ["panel", "footer", "band"]) assert.ok(lum(p.v[k]) < 0.01, `${k} is black on print`);
+  assert.ok(contrast(p.v.h2, p.v.body) >= 7, "dark text on light");
+  assert.ok(contrast(p.v.muted, p.v.body) >= 4.5, "muted text on light");
+  assert.ok(contrast(p.v.eyebrowNum, p.v.body) >= 4.5, "accent text on light");
+  assert.ok(lum(p.v.text) > 0.8, "hero text stays light over the dark hero");
+});
+
+test("print header: transparent with the light logo on top, solid light with the dark logo after scrolling; motorsport keeps a single logo", async () => {
+  const page = await open("/print-install/");
+  const state = () => page.evaluate(() => {
+    const css = (sel, prop) => getComputedStyle(document.querySelector(sel))[prop];
+    return { bar: css(".site-header__bar", "backgroundColor"), nav: css(".nav__link--switch", "color"), light: css(".logo__img--light", "opacity"), dark: css(".logo__img--dark", "opacity") };
+  });
+  const top = await state();
+  assert.equal(top.bar, "rgba(0, 0, 0, 0)");
+  assert.ok(lum(top.nav) > 0.8, "light nav text over the hero");
+  assert.equal(top.light, "1"); assert.equal(top.dark, "0");
+  await page.evaluate(() => { document.documentElement.style.scrollBehavior = "auto"; window.scrollTo(0, 1500); });
+  await page.waitForFunction(() => getComputedStyle(document.querySelector(".logo__img--dark")).opacity === "1");
+  const solid = await state();
+  assert.ok(lum(solid.bar) > 0.7, "light bar");
+  assert.ok(lum(solid.nav) < 0.05, "dark nav text on the light bar");
+  assert.equal(solid.light, "0");
+  assert.match(await page.getAttribute(".logo__img--dark", "src"), /ns-logo-dark/, "uses the dark logo set in the CMS");
+  await page.close();
+  const m = await open("/motorsport/");
+  assert.equal(await m.$$eval(".logo__img", (i) => i.length), 1);
+  await m.close();
+});
+
+test("print header without a dark logo falls back to a black silhouette of the main logo", () => {
+  const html = fs.readFileSync("src/_includes/partials/header.njk", "utf8");
+  assert.ok(html.includes("is-inverted") && html.includes("logoDark or logo"));
+  assert.ok(fs.readFileSync("src/assets/css/main.css", "utf8").includes("filter: brightness(0)"));
 });

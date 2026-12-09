@@ -542,6 +542,14 @@ collections:
             i18n: duplicate
             pattern: ['\.([sS][vV][gG]|[pP][nN][gG]|[wW][eE][bB][pP])$', "Use an SVG, PNG or WebP file"]
             hint: "Optional. Upload a light-coloured or white logo — the header is dark. SVG is best (always sharp); PNG or WebP also work — use a transparent background, no box around the logo. A wide, horizontal logo fits best: it is scaled down automatically to the header height (about 30 px tall), so crop away empty space around it. Same logo for every language. Nothing changes on the site until 'Logo display' below is set to show it."
+          - label: "Logo (dark version)"
+            name: logoImageDark
+            widget: image
+            required: false
+            choose_url: false
+            i18n: duplicate
+            pattern: ['\.([sS][vV][gG]|[pP][nN][gG]|[wW][eE][bB][pP])$', "Use an SVG, PNG or WebP file"]
+            hint: "Print & Install only. The header turns light when you scroll, so it needs a DARK (near-black) logo; the logo above (light) is used over the dark hero photo at the top and in the dark footer. Same size and shape as the light logo works best. Leave empty to use a black silhouette of the light logo. Same for every language."
           - label: "Logo display"
             name: logoDisplay
             widget: select
